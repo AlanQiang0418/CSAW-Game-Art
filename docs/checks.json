@@ -1,0 +1,309 @@
+{
+  "blender": {
+    "same_module_animations": true,
+    "frames": 552,
+    "fps": 24,
+    "camera_cuts": 13,
+    "modules": 22,
+    "changes_by_module": [
+      13
+    ],
+    "unchanged_modules": 21,
+    "max_matrix_err": 0.0,
+    "unchanged_objects": 759,
+    "added": [
+      "13D • 01  Rolled perimeter and satin finish"
+    ],
+    "removed": [
+      "12D • 01  Parallel field and folded face"
+    ],
+    "also_changed_under_existing_name": []
+  },
+  "sweep": {
+    "12": {
+      "wide_face": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "top_to_lower": 1.0,
+      "illustration_only": true,
+      "early_turn": 0.285,
+      "side_upper": 10.517,
+      "side_lower": 0.802,
+      "bend": 9.715,
+      "top_normal": 0.0,
+      "knee": 258.32,
+      "bottom": 259.72,
+      "outline_points": 20651
+    },
+    "13": {
+      "wide_face": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "top_to_lower": 1.0,
+      "illustration_only": true,
+      "early_turn": 0.285,
+      "side_upper": 10.528,
+      "side_lower": 0.803,
+      "bend": 9.725,
+      "top_normal": 0.0,
+      "knee": 258.32,
+      "bottom": 259.72,
+      "outline_points": 20651
+    }
+  },
+  "profile_pixels": {
+    "12": {
+      "central_p95": 0.4749967980131089,
+      "central_rows": 874,
+      "ray_samples": 1095,
+      "p95": 0.4672195269889244,
+      "profile_aspect": 0.18109932330827014,
+      "rendered_extent": 2.403095238095237
+    },
+    "13": {
+      "central_p95": 0.47387945832826683,
+      "central_rows": 874,
+      "ray_samples": 1095,
+      "p95": 0.46892520174314994,
+      "profile_aspect": 0.18099210526315737,
+      "rendered_extent": 2.403095238095237
+    },
+    "largest_silhouette_delta": 5,
+    "sketch_aspect": 0.546064139941691,
+    "note": "Orthographic game illustrations. The sketch keeps its original aspect ratio and is not force-fitted to a model."
+  },
+  "partcheck": {
+    "CSAW_13_Cover.glb": {
+      "name": "Panel13",
+      "polygons": 35152,
+      "materials": 14
+    }
+  },
+  "reimport": {
+    "CSAW_13.glb": {
+      "modules": 22,
+      "actions": 12,
+      "triangles": 917692,
+      "frames": 552,
+      "max_error": [
+        2.457562461863554e-07,
+        2.384185791015625e-07,
+        5.768371581504894e-07
+      ]
+    },
+    "CSAW_13_Lite.glb": {
+      "modules": 22,
+      "actions": 12,
+      "triangles": 454474,
+      "frames": 552,
+      "max_error": [
+        2.457562461863554e-07,
+        2.384185791015625e-07,
+        5.768371581504894e-07
+      ]
+    }
+  },
+  "packed_maps": {
+    "CSAW_13.blend": {
+      "images": {
+        "Graphite.png": "fe9e4f38dea53e2719b8761376fe77ed689eeb6539587b126cbb97f0db025281",
+        "Peen.png": "fffa06c83c0e018b57542f6b0b1496d0416754f1b1ed95ddb7fe3a6e3411cd77",
+        "Satin.png": "e20bedf6d51cb80516ed60ba73a63eb000aeeccf172b7434de9ba2eaff32faf7"
+      },
+      "uv": 24524,
+      "materials": [
+        "96 • Cover / satin graphite",
+        "97 • Cover / brushed roll",
+        "98 • Cover / eased arris",
+        "99 • Cover / return"
+      ]
+    },
+    "CSAW_12-13_Study.blend": {
+      "images": {
+        "Graphite.png": "fe9e4f38dea53e2719b8761376fe77ed689eeb6539587b126cbb97f0db025281",
+        "Peen.png": "fffa06c83c0e018b57542f6b0b1496d0416754f1b1ed95ddb7fe3a6e3411cd77",
+        "Satin.png": "e20bedf6d51cb80516ed60ba73a63eb000aeeccf172b7434de9ba2eaff32faf7"
+      },
+      "uv": 24524,
+      "materials": [
+        "96 • Cover / satin graphite",
+        "97 • Cover / brushed roll",
+        "98 • Cover / eased arris",
+        "99 • Cover / return"
+      ]
+    }
+  },
+  "pbr": {
+    "CSAW_13.glb": {
+      "signals": {
+        "Peen": "fffa06c83c0e018b57542f6b0b1496d0416754f1b1ed95ddb7fe3a6e3411cd77",
+        "Graphite": "fe9e4f38dea53e2719b8761376fe77ed689eeb6539587b126cbb97f0db025281",
+        "Satin": "e20bedf6d51cb80516ed60ba73a63eb000aeeccf172b7434de9ba2eaff32faf7"
+      },
+      "texturesMatchBlender": true,
+      "materials": {
+        "96 • Cover / satin graphite": {
+          "vertices": 1307,
+          "roughness": 0.537,
+          "normalScale": 0.4
+        },
+        "97 • Cover / brushed roll": {
+          "vertices": 2111,
+          "roughness": 0.484,
+          "normalScale": 0.34400000000000003
+        },
+        "98 • Cover / eased arris": {
+          "vertices": 1113,
+          "roughness": 0.42,
+          "normalScale": 0.24
+        },
+        "99 • Cover / return": {
+          "vertices": 1898,
+          "roughness": 0.51015,
+          "normalScale": 0.37200000000000005
+        }
+      }
+    },
+    "CSAW_13_Cover.glb": {
+      "signals": {
+        "Peen": "fffa06c83c0e018b57542f6b0b1496d0416754f1b1ed95ddb7fe3a6e3411cd77",
+        "Graphite": "fe9e4f38dea53e2719b8761376fe77ed689eeb6539587b126cbb97f0db025281",
+        "Satin": "e20bedf6d51cb80516ed60ba73a63eb000aeeccf172b7434de9ba2eaff32faf7"
+      },
+      "texturesMatchBlender": true,
+      "materials": {
+        "96 • Cover / satin graphite": {
+          "vertices": 1307,
+          "roughness": 0.537,
+          "normalScale": 0.4
+        },
+        "97 • Cover / brushed roll": {
+          "vertices": 2111,
+          "roughness": 0.484,
+          "normalScale": 0.34400000000000003
+        },
+        "98 • Cover / eased arris": {
+          "vertices": 1113,
+          "roughness": 0.42,
+          "normalScale": 0.24
+        },
+        "99 • Cover / return": {
+          "vertices": 1898,
+          "roughness": 0.51015,
+          "normalScale": 0.37200000000000005
+        }
+      }
+    },
+    "CSAW_13_Lite.glb": {
+      "signals": {
+        "Peen": "fffa06c83c0e018b57542f6b0b1496d0416754f1b1ed95ddb7fe3a6e3411cd77",
+        "Graphite": "fe9e4f38dea53e2719b8761376fe77ed689eeb6539587b126cbb97f0db025281",
+        "Satin": "e20bedf6d51cb80516ed60ba73a63eb000aeeccf172b7434de9ba2eaff32faf7"
+      },
+      "texturesMatchBlender": true,
+      "materials": {
+        "96 • Cover / satin graphite": {
+          "vertices": 1307,
+          "roughness": 0.537,
+          "normalScale": 0.4
+        },
+        "97 • Cover / brushed roll": {
+          "vertices": 2111,
+          "roughness": 0.484,
+          "normalScale": 0.34400000000000003
+        },
+        "98 • Cover / eased arris": {
+          "vertices": 1113,
+          "roughness": 0.42,
+          "normalScale": 0.24
+        },
+        "99 • Cover / return": {
+          "vertices": 1898,
+          "roughness": 0.51015,
+          "normalScale": 0.37200000000000005
+        }
+      }
+    }
+  },
+  "topology": {
+    "13D • 01  Rolled perimeter and satin finish": {
+      "bevel_weight": 1,
+      "pairs": 0,
+      "thin": 0,
+      "edges": 0
+    }
+  },
+  "animation_surface": {
+    "frames": 552,
+    "pairs_checked": 168,
+    "surface_triangles": 10290,
+    "candidate_meshes": [
+      "06D • 02  Recessed window edge",
+      "08D • 08  Rolled edge",
+      "08E • 12  Middle hem",
+      "08E • 13  Centre shade below",
+      "08H • 01  Long span",
+      "08H • 02  Long span",
+      "08H • 03  Dark joints",
+      "08H • 04  Tapered ends",
+      "Brass • flat end",
+      "Brass • rim",
+      "Brass • silhouette",
+      "Cover • hinge",
+      "Upper • main forging"
+    ],
+    "existing_trim_contacts": [
+      [
+        13,
+        1,
+        "08D • 08  Rolled edge",
+        46
+      ],
+      [
+        13,
+        1,
+        "08E • 12  Middle hem",
+        37
+      ],
+      [
+        13,
+        1,
+        "08E • 13  Centre shade below",
+        46
+      ]
+    ],
+    "intersections": [],
+    "scope": "Central exterior, both U-forms and bevel compared with scene geometry for all integer poses. Three pre-existing, co-moving trim contacts recorded separately."
+  },
+  "glTF_validation": {
+    "CSAW_13.glb": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "CSAW_13_Lite.glb": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "CSAW_13_Cover.glb": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    }
+  },
+  "viewer": {
+    "changes": true,
+    "allViews": true,
+    "running": true,
+    "paused": true,
+    "networkFree": true,
+    "errors": []
+  }
+}

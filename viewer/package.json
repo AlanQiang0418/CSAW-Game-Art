@@ -1,0 +1,8 @@
+{
+  "name": "csaw-cover-viewer",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  }
+}
