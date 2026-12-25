@@ -1,0 +1,30 @@
+{
+  "blender": "4.3.2",
+  "equal": true,
+  "results": {
+    "vertices": 6000,
+    "faces": 6264,
+    "loops": 24524,
+    "points_sha256": "db60387743d3f1fc8d38e0ff417f5064f284f40aaf2e96401fff8b4fa0b6cfb2",
+    "uv_sha256": "6b0f1e1c883d397d84b25b78de6f817d70fb73e3c06e0822d0fada994c4aa631",
+    "normal_sha256": "d37a89b920092750244ee1a42c2b2aa240ec3dedcdeffa452f4e297b2d10e17b",
+    "indices_sha256": "cdc43de40b24e3bfcfb400f983abde599a70c6ddae162a086b1347e11599a03c",
+    "polygons_sha256": "1fc01ff4596300f0e45046c0860b86f2fda2e4f3aacb32afab77cee3ed9599c1",
+    "face_material_sha256": "42b9eb6c64e26dd58fbedfcac371594dee0824d65b53992835b5ed51a3024cd4",
+    "mat_sha256": "8fe80709b6d31bb7eae78cb04ba7fd2265f2366b02c7336889ff3fee1a9f991c",
+    "files": {
+      "13 / Graphite": "fe9e4f38dea53e2719b8761376fe77ed689eeb6539587b126cbb97f0db025281",
+      "13 / Peen": "fffa06c83c0e018b57542f6b0b1496d0416754f1b1ed95ddb7fe3a6e3411cd77",
+      "13 / Satin": "e20bedf6d51cb80516ed60ba73a63eb000aeeccf172b7434de9ba2eaff32faf7"
+    },
+    "rel": {
+      "13 / Graphite": "//surface/Graphite.png",
+      "13 / Peen": "//surface/Peen.png",
+      "13 / Satin": "//surface/Satin.png"
+    },
+    "action_sha256": "2f6a1f1e33c66875a1e78f850c2aa026a97bf55ffeb8b5f65e1d3fb342a183e8",
+    "object_count": 839,
+    "modules": 22,
+    "frame_end": 552
+  }
+}
