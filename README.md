@@ -1,16 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![13 版整模的右侧外观](images/13-overview.webp)
+![14 版整模的右侧外观](images/14-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**13 版已通过外观评审。** 本轮保留了 12 版防尘盖中央宽面的比例，调整了外沿倒角、压线转角和材质反光。
+**14 版握把待外观评审。** 这版只调整 05 号握把两侧的颗粒纹与压边。网格、分镜和模块动作沿用 13 版。已通过评审的版本保存在 Git 标签 `v13`，上一版基准保存在 `v12-baseline`。
 
-可直接下载 [13 版 Blender 主工程](models/CSAW_13.blend) 或 [整模 GLB](models/CSAW_13.glb)。主工程已内嵌贴图。Git 标签 `v13` 保存本次通过的版本，`v12-baseline` 保留上一版。
+[14 版 Blender 主工程](models/CSAW_14.blend)　·　[整模 GLB](models/CSAW_14.glb)　·　[轻量 GLB](models/CSAW_14_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
 
-## 本轮对照
+## 13 与 14 版握把对照
+
+下载完整仓库后，用浏览器打开 [握把材质对照页](viewer/grip.html)。左右拖动画面或切换到并排查看。前三组是两版主工程的同机位渲染，最后一组是 14 版两份 GLB 重新导入 Blender 的结果。页面离线读取 `images/` 中的图片。
+
+| 13 版基准 | 14 版评审稿 |
+| --- | --- |
+| ![原握把右侧](images/13-grip.webp) | ![新握把右侧](images/14-grip.webp) |
+| ![原表面近景](images/13-grain.webp) | ![新颗粒与压边近景](images/14-grain.webp) |
+
+可以先看纹理区上沿的窄边，再看斜光下的颗粒。两侧横纹和底部包边之间都留有一段光滑表面。[左侧对照与设计依据](docs/decisions.md#14-版握把)　·　[导出效果与检查范围](docs/verification.md#14-版握把)
+
+## 12 与 13 版防尘盖对照
 
 两版模型使用相同机位、灯光和曝光。点击图片可查看原尺寸。
 
@@ -30,19 +41,33 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_13.blend](models/CSAW_13.blend) | 可编辑主工程，保存了动画与材质。用 Blender 4.3.2 检查过 |
+| [CSAW_14.blend](models/CSAW_14.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，已内嵌六张贴图 |
+| [CSAW_14.glb](models/CSAW_14.glb) | 14 版整模及动画，917,692 个三角面 |
+| [CSAW_14_Lite.glb](models/CSAW_14_Lite.glb) | 14 版轻量整模及动画，454,474 个三角面 |
+| [CSAW_13.blend](models/CSAW_13.blend) | 已通过外观评审的基准工程。用 Blender 4.3.2 检查过 |
 | [CSAW_12-13_Study.blend](models/CSAW_12-13_Study.blend) | 两版同机位，时间轴第 1、2、3 帧依次为正面、纯侧面、斜侧 |
 | [CSAW_12.blend](models/CSAW_12.blend) | 12 版基准工程 |
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [三张贴图](models/surface/) | 颜色、粗糙度和切线空间法线，主工程与 GLB 也内嵌了同一批文件 |
+| [独立贴图](models/surface/) | 防尘盖与握把各一套，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 的大纲视图搜索 `13D` 可以定位本轮修改。切换到材质预览或渲染模式检查反光。对照工程的实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+在 Blender 的大纲视图搜索 `wraparound stipple` 可定位 14 版握把两侧，搜索 `13D` 可定位 13 版防尘盖。切换到材质预览或渲染模式检查反光。对照工程的实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 13 版重建握把
+
+在项目根目录运行下面两条命令。第一条读取 13 版主工程和两份整模 GLB，在 `renders/grip14-*/` 中生成新的主工程、完整版与轻量版 GLB 和三张握把贴图。第二条复核仓库 `models/` 下的文件，将报告和对照图写入 `renders/review14-*/`。两条命令都保留原文件，使用 Blender 自带的 Python 和 NumPy。
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/grip14.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review14.py -- --render
+```
+
+只做数据检查可去掉 `-- --render`。支持 OptiX 的设备可以在 `--render` 后加 `--optix`。本轮用 Blender 5.3.1 验证，旧版 Blender 打开 14 版主工程的兼容性尚未验证。
 
 ## 从 12 版重建外观
 
-如果只想查看或继续建模，直接打开主工程即可。想复现这轮改动，可以在解压后的项目根目录运行下面的命令。已在 Blender 4.3.2 验证，使用 Blender 自带的 Python 和 NumPy。
+如果只想查看或继续建模，直接打开主工程即可。想复现 13 版防尘盖的改动，可以在解压后的项目根目录运行下面的命令。已在 Blender 4.3.2 验证，使用 Blender 自带的 Python 和 NumPy。
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/cover13.py

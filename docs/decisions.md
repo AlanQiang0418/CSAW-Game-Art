@@ -45,3 +45,15 @@
 实拍的光线方向、曝光、磨损和表面处理都未知。当前渲染与 SIG 近照相比，左右宽面仍略深，槽底更黑。判断倒角时可以先看右上角，再用扫光检查亮边连续性。机匣、卷边和铰链沿用上版，未随外皮一起调亮。
 
 [查看三组扫光](../viewer/compare.html)　·　[查看验证范围](verification.md)
+
+## 14 版握把
+
+[展柜侧视 R029](https://gatdaily.com/wp-content/uploads/2025/10/CAG-SIG-MCX-LT-2-1024x575.jpg) 用来判断握把在整模里的明暗。[SIG SAUER 同系列近景 R049](https://www.sigsauer.com/media/sigsauer/gallery/MCX-SPEAR-LT-FEATURES-TRIGGER.jpg) 中，侧面颗粒区有窄边，靠近两侧横纹处留有光滑表面。近景中的配色与展柜样本不同，14 版沿用原来的深色尼龙。压边走向与颗粒密度按当前模型画面调整。
+
+| 13 版左侧 | 14 版左侧 |
+| --- | --- |
+| ![原侧面](../images/13-reverse.webp) | ![侧光下的压边和颗粒](../images/14-reverse.webp) |
+
+13 版的 `08 • Stippled grip` 由握把、三角前握把和压力开关共用。14 版只给 05 号组的两个 `wraparound stipple` 对象新增 UV 并换用独立材质。两次试渲后选择较细的颗粒和较窄的压边，保留外圈与原有横纹之间的留白。凹凸来自法线贴图，侧面轮廓和三角面数量没有改变。
+
+三张 512 × 1024 PNG 由[重建脚本](../tools/grip14.py)从同一份起伏数据生成。`GripColor` 使用 sRGB。`GripRoughness` 读取绿色通道，`GripNormal` 使用切线空间，两者都按非颜色数据读取。完整版与轻量版分别根据各自的三角面计算切线，避免重新简化网格。
