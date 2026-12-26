@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![19 版整模的斜侧外观](images/19-overview.webp)
+![20 版整模的斜侧外观](images/20-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**19 版前握把与鼠尾开关待外观评审。** 三角前握把两侧的短纹移回斜面饰板，底部横纹的边缘略亮。鼠尾线沿弯曲方向保留连续反光，压板的软胶与硬壳分开着色。第 49 帧可以看到压板下沉、指示灯亮起。保留 14 至 18 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**20 版扳机与拉机柄待外观评审。** 扳机的亮带顺着内弧延伸到末端，侧面保留深灰哑光。拉机柄两翼的外沿和凹区各有一条窄亮边，中央的灰色字样贴近底面。保留 14 至 19 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[19 版 Blender 主工程](models/CSAW_19.blend)　·　[整模 GLB](models/CSAW_19.glb)　·　[轻量 GLB](models/CSAW_19_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[20 版 Blender 主工程](models/CSAW_20.blend)　·　[整模 GLB](models/CSAW_20.glb)　·　[轻量 GLB](models/CSAW_20_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 19 与 20 版扳机和拉机柄对照
+
+| 19 版 | 20 版评审稿 |
+| --- | --- |
+| ![原扳机与护圈](images/19-blade.webp) | ![扳机侧面和沿弧线延伸的亮边](images/20-blade.webp) |
+| ![原扳机内弧](images/19-curve.webp) | ![内弧与末端相连的细拉丝](images/20-curve.webp) |
+| ![原拉机柄](images/19-handle.webp) | ![两翼凹区、灰色字样与深色底面](images/20-handle.webp) |
+| ![原侧翼局部](images/19-wing.webp) | ![侧翼外沿和窄棱高光](images/20-wing.webp) |
+
+下载后打开[扳机与拉机柄对照页](viewer/controls.html)，保留与 `viewer/` 同级的 `images/`。默认并排看两版扳机弧面，手机竖屏上下排列。选「侧光」和「滑动对照」，拖动分隔线看内弧亮带。选「拉机柄」和「动画帧」，看第 185 帧两翼在整模上的明暗。切到「侧翼」和「GLB 重导入」，可比较两档倒角的差别。
+
+[扳机第 254 帧](images/20-blade-pose.webp)　·　[拉机柄第 185 帧](images/20-handle-pose.webp)　·　[侧光对照](docs/decisions.md#20-版扳机与拉机柄)　·　[弧面与逐帧检查](docs/verification.md#20-版扳机与拉机柄)
 
 ## 18 与 19 版前握把和鼠尾开关对照
 
@@ -107,7 +120,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_19.blend](models/CSAW_19.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌二十一张贴图 |
+| [CSAW_20.blend](models/CSAW_20.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌二十四张贴图 |
+| [CSAW_20.glb](models/CSAW_20.glb) | 20 版整模及动画，785,038 个三角面，57.64 MB |
+| [CSAW_20_Lite.glb](models/CSAW_20_Lite.glb) | 20 版轻量整模及动画，431,957 个三角面，44.78 MB |
+| [CSAW_19.blend](models/CSAW_19.blend) | 前握把与鼠尾开关评审稿，内嵌二十一张贴图 |
 | [CSAW_19.glb](models/CSAW_19.glb) | 19 版整模及动画，785,530 个三角面，56.05 MB |
 | [CSAW_19_Lite.glb](models/CSAW_19_Lite.glb) | 19 版轻量整模及动画，431,971 个三角面，43.49 MB |
 | [CSAW_18.blend](models/CSAW_18.blend) | 瞄准镜与消音器评审稿，内嵌十八张贴图 |
@@ -133,11 +149,25 @@
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
 | [独立贴图](models/surface/) | 防尘盖、握把、沙色外壳、黑色金属、枪托与弹匣、瞄准镜与消音器共六套，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图搜索 `15_Angled foregrip`、`16_Remote lead` 和 `17_Pressure switch` 可定位 19 版的三个模块。鼠尾线保留为可编辑的贝塞尔曲线。第 49 帧看压板与指示灯，第 260 和 525 帧看前握把两侧与底部。
+在 Blender 第 1 帧切换到材质预览或渲染模式。搜索 `19_Trigger` 和 `11_Charging handle` 可定位 20 版的两个模块。第 254 和 337 帧观察扳机弧面，第 178 和 185 帧从斜上方查看拉机柄两翼。
+
+在大纲视图搜索 `15_Angled foregrip`、`16_Remote lead` 和 `17_Pressure switch` 可定位 19 版的三个模块。鼠尾线保留为可编辑的贝塞尔曲线。第 49 帧看压板与指示灯，第 260 和 525 帧看前握把两侧与底部。
 
 搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
 
 搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 19 版重建扳机与拉机柄
+
+在仓库根目录执行。第一条校验交付文件。第二条读取 19 版工程和两档 GLB，在 `renders/controls20-*/` 生成 20 版工程、两档 GLB 和三张新贴图。第三条检查 `models/` 下的交付件，在 `renders/review20-*/` 输出报告和 41 张图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/controls20.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review20.py -- --render
+```
+
+使用 Blender 5.3.1。保留 `-t 1` 可避免并行计算切线带来的浮点差异。只检查数据时去掉 `-- --render`。支持 OptiX 的设备可在渲染命令末尾加 `--optix`。两条 Blender 命令各自创建新目录，保留现有交付文件。
 
 ## 从 18 版重建前握把与鼠尾开关
 

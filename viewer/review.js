@@ -62,5 +62,6 @@ mode.onclick = () => {
   layout(!stage.classList.contains('pair'))
 }
 show(shots[0])
-fitOrientation()
+if (stage.classList.contains('pair')) layout(true)
+else fitOrientation()
 if (document.body.matches('.stock, .optic, .front')) narrow.addEventListener('change', fitOrientation)
