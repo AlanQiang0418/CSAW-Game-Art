@@ -37,20 +37,27 @@ def verify_file_list() -> int:
     return len(checked)
 
 
-def verify_surface(data: dict, body: memoryview, module: str, finish: str, names: tuple[str, ...]) -> None:
+def verify_surface(data: dict, body: memoryview, modules: tuple[str, ...], finish: str,
+                   names: tuple[str, ...], metallic: float = 1, roughness: float = 1) -> None:
     matches = [(m["name"], p) for m in data["meshes"] for p in m["primitives"]
                if data["materials"][p["material"]]["name"] == finish]
-    require(len(matches) == 1 and matches[0][0] == module, finish + " 材质分配错误")
-    primitive = matches[0][1]
-    mat = data["materials"][primitive["material"]]
+    require(sorted(name for name, _ in matches) == sorted(modules), finish + " 材质分配错误")
+    slots = {p["material"] for _, p in matches}
+    require(len(slots) == 1, finish + " 存在多个同名材质")
+    mat = data["materials"][slots.pop()]
     pbr = mat["pbrMetallicRoughness"]
-    require(pbr.get("metallicFactor", 1) == (0 if module == "05_Grip" else 1), finish + " 金属度错误")
+    require(pbr.get("metallicFactor", 1) == metallic, finish + " 金属度错误")
+    require(pbr.get("roughnessFactor", 1) == roughness, finish + " 粗糙度错误")
     for ref, expected in [(pbr["baseColorTexture"], names[0]),
                           (pbr["metallicRoughnessTexture"], names[1]),
                           (mat["normalTexture"], names[2])]:
         source = data["textures"][ref["index"]]["source"]
         require(data["images"][source]["name"] == expected, "贴图接线错误  " + expected)
+    for module, primitive in matches:
+        verify_streams(data, body, primitive, module + " " + finish)
 
+
+def verify_streams(data: dict, body: memoryview, primitive: dict, finish: str) -> None:
     def unpack(index, fmt):
         acc = data["accessors"][index]
         block = data["bufferViews"][acc["bufferView"]]
@@ -65,7 +72,9 @@ def verify_surface(data: dict, body: memoryview, module: str, finish: str, names
         return list(struct.iter_unpack(fmt, body[offset:end]))
 
     attr = primitive["attributes"]
-    count = data["accessors"][attr["POSITION"]]["count"]
+    positions = unpack(attr["POSITION"], "<3f")
+    count = len(positions)
+    require(all(math.isfinite(c) for point in positions for c in point), finish + " 顶点坐标无效")
     uv = unpack(attr["TEXCOORD_0"], "<2f")
     normals = unpack(attr["NORMAL"], "<3f")
     tangents = unpack(attr["TANGENT"], "<4f")
@@ -83,6 +92,11 @@ def verify_surface(data: dict, body: memoryview, module: str, finish: str, names
         (u, v), (s, t), (x, y) = uv[a], uv[b], uv[c]
         area = (s - u) * (y - v) - (x - u) * (t - v)
         require(area * tangents[a][3] < 0, finish + " UV 退化或切线方向错误")
+        p, q, r = positions[a], positions[b], positions[c]
+        dx, dy, dz = (q[j] - p[j] for j in range(3))
+        ex, ey, ez = (r[j] - p[j] for j in range(3))
+        cross = (dy * ez - dz * ey, dz * ex - dx * ez, dx * ey - dy * ex)
+        require(math.hypot(*cross) > 0, finish + " 存在零面积三角面")
 
 
 def verify_model(path: Path) -> int:
@@ -106,18 +120,24 @@ def verify_model(path: Path) -> int:
                 require(needed.issubset(primitive["attributes"]), "缺少 UV 或切线")
     if "_Cover" not in path.name:
         require(len(data["meshes"]) == 22 and data.get("animations"), "模块或动画缺失")
-    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15")):
+    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16")):
         revision = int(path.name[5:7])
         names = {"Graphite", "Satin", "Peen"}
         if revision >= 14:
             grip = ("GripColor", "GripRoughness", "GripNormal")
             names.update(grip)
-            verify_surface(data, body, "05_Grip", "14 • Grip / molded stipple", grip)
+            verify_surface(data, body, ("05_Grip",), "14 • Grip / molded stipple", grip, metallic=0)
         if revision >= 15:
             sand = ("SandColor", "SandFinish", "SandNormal")
             names.update(sand)
-            verify_surface(data, body, "10_PEQ box", "15 • PEQ / sand finish", sand)
-        require(len(mapped) == {13: 4, 14: 5, 15: 6}[revision], "贴图材质数量错误")
+            verify_surface(data, body, ("10_PEQ box",), "15 • PEQ / sand finish", sand)
+        if revision >= 16:
+            carbon = ("CarbonColor", "CarbonFinish", "CarbonNormal")
+            names.update(carbon)
+            modules = ("02_Upper receiver", "03_Lower receiver", "06_Handguard")
+            verify_surface(data, body, modules, "16 • Black / satin graphite", carbon)
+            verify_surface(data, body, modules, "16 • Black / cool trim", carbon, roughness=0.91)
+        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8}[revision], "贴图材质数量错误")
         require(len(data["images"]) == len(names) and {im["name"] for im in data["images"]} == names,
                 "贴图数量或名称错误")
         for im in data["images"]:
@@ -134,7 +154,8 @@ def main() -> None:
     print(f"文件摘要    {count} 项通过")
     expected = {"CSAW_13.glb": 917692, "CSAW_13_Lite.glb": 454474, "CSAW_13_Cover.glb": 35152,
                 "CSAW_14.glb": 917692, "CSAW_14_Lite.glb": 454474,
-                "CSAW_15.glb": 917444, "CSAW_15_Lite.glb": 454542}
+                "CSAW_15.glb": 917444, "CSAW_15_Lite.glb": 454542,
+                "CSAW_16.glb": 894239, "CSAW_16_Lite.glb": 435985}
     require(all((MODELS / name).is_file() for name in expected), "缺少发布模型")
     for f in sorted(MODELS.glob("*.glb")):
         n = verify_model(f)
@@ -144,7 +165,7 @@ def main() -> None:
     for n in ("12", "13"):
         raw = (MODELS / f"CSAW_{n}_Cover.glb").read_bytes()
         require(base64.b64encode(raw).decode() in page, "扫光页与模型不一致")
-    print("12/13 版扫光页、14 版握把、15 版沙色材质及模型内嵌贴图通过校验")
+    print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木及内嵌贴图通过校验")
 
 
 if __name__ == "__main__":

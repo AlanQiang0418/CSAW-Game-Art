@@ -14,6 +14,12 @@ small, footer { color: #425f54; font-size: 13px }
 button { border: 0; padding: 10px 16px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: inherit; background: #e5eae6; border-radius: 7px; cursor: pointer }
 button:hover { background: #d7e1db }
 button[aria-pressed=true] { background: #104d3c; color: white }
+.metal nav { gap: 18px }
+.metal nav div { display: flex; gap: 5px }
+.metal [data-subject] { font-size: 15px; padding-inline: 12px; background: transparent; border-radius: 0; border-bottom: 2px solid transparent }
+.metal [data-subject]:hover { border-color: #8da098 }
+.metal [data-subject][aria-pressed=true] { color: #104d3c; border-color: currentColor }
+.metal nav div + div { border-left: 1px solid #ccd5ce; padding-left: 18px }
 :focus-visible, #stage:has(input:focus-visible) { outline: 3px solid #bd5426; outline-offset: 3px }
 #stage { --split: 50%; position: relative; height: clamp(330px,calc(100svh - 228px),850px); overflow: hidden; border-radius: 12px; user-select: none }
 figure, img, input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100% }
@@ -40,6 +46,8 @@ input::-moz-range-thumb { width: 1px; height: 44px; border: 0 }
 @media (min-width: 721px) and (min-height: 521px) {
   .wide main { max-width: clamp(800px,calc((100svh - 228px) * 1.65),1402px) }
   .wide #stage.pair { height: auto; aspect-ratio: 2.8 }
+  .metal main:has(#stage.pair) { max-width: min(1480px, max(760px, calc((100svh - 228px) * 3.1))) }
+  .metal #stage.pair { aspect-ratio: 3.1 }
 }
 #error { text-align: center; color: #91370e }
 footer { gap: 16px; padding: 15px 0 18px }
@@ -70,4 +78,26 @@ footer button { color: #104d3c; min-width: 96px }
   .wide #stage:not(.pair) { max-width: max(297px,calc((100svh - 110px) * 1.65)) }
   #stage.pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr }
   #hint { display: none }
+}
+@media (max-width: 900px) {
+  .metal nav small { display: none }
+}
+@media (max-width: 720px) {
+  .metal nav { gap: 9px }
+  .metal nav div + div { padding-left: 9px }
+  .metal [data-subject] { font-size: 14px; padding-inline: 9px }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .metal #stage.pair { height: clamp(368px,calc(100svh - 220px),136vw) }
+}
+@media (max-width: 570px) {
+  .metal nav { display: grid; grid-template-columns: 1fr; gap: 8px; padding-top: 4px }
+  .metal nav div + div { border: none; padding-left: 0 }
+  .metal nav button { flex: 1 0 auto; padding-inline: 7px }
+}
+@media (max-width: 570px) and (orientation: portrait) {
+  .metal #stage.pair { height: clamp(368px,calc(100svh - 259px),136vw) }
+}
+@media (max-width: 570px) and (orientation: landscape) {
+  .metal #stage, .metal #stage.pair { height: max(156px,calc(100svh - 158px)) }
 }
