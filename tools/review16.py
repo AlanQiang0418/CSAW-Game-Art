@@ -173,7 +173,7 @@ def compare_glb(path, targets):
             "nonmanifold_edges": 0, "self_intersections": 0}
 
 
-def reimport(path, count, baseline):
+def reimport(path, count, baseline, expected_images=12):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path), import_pack_images=True)
     start = min(a.frame_range[0] for a in bpy.data.actions)
@@ -183,7 +183,7 @@ def reimport(path, count, baseline):
     assert error < 1e-5
     meshes = [o.data for o in bpy.context.scene.objects if o.type == "MESH"]
     assert len(meshes) == 22 and sum(len(m.polygons) for m in meshes) == count
-    assert len(bpy.data.images) == 12 and all(i.packed_file for i in bpy.data.images)
+    assert len(bpy.data.images) == expected_images and all(i.packed_file for i in bpy.data.images)
     return {"triangles": count, "first_frame": int(start), "last_frame": int(end), "max_matrix_error": error}
 
 

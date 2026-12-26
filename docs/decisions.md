@@ -84,3 +84,19 @@
 **让反光随灯位移动。** [表面脚本](../tools/finish16.py)从机匣和护木两侧分别采样可见起伏，沿局部高差生成窄边。两侧大面使用不同的细纹与擦痕，端面和顶面复用较平静的区域。贴图不包含固定灯光。原铝材与其他附件共用，因此只在 02、03、06 组的目标对象上分出两种新材质。
 
 **分配贴图精度。** `CarbonColor` 是 1024 × 1024 的 sRGB 底色。`CarbonFinish` 同尺寸，绿、蓝通道分别存粗糙度和金属度。`CarbonNormal` 保留 2048 × 2048，重点表现窄边。后两张均按非颜色数据读取。三张 PNG 共 4.38 MB，两档 GLB 共用同一套图，各自按最终三角面计算切线。
+
+## 17 版枪托与弹匣
+
+[枪托侧面 R013](https://magpul.com/media/catalog/product/m/a/mag310-blk_magpul_ctr_carbine_stock-mil-spec_03.1.jpg) 和 [后斜角 R015](https://magpul.com/media/catalog/product/m/a/mag310-blk_magpul_ctr_carbine_stock-mil-spec_02.1.jpg) 用来判断贴腮面、三角框和槽口的反光差异。[尾垫 R016](https://magpul.com/media/catalog/product/m/a/mag315-blk_magpul_rubber_butt-pad_0.30_inch_01.jpg) 显示了圆润的外缘和低于表面的凹区。[展柜左侧 R029](https://gatdaily.com/wp-content/uploads/2025/10/CAG-SIG-MCX-LT-2-1024x575.jpg) 用来比较弹匣和机匣的灰度。擦痕、底板压线和局部色差由画面需要决定。没有把照片贴到模型上。
+
+| 16 版侧光 | 17 版侧光 |
+| --- | --- |
+| ![原枪托的上缘与侧框](../images/16-stock-side.webp) | ![顶弧连续的亮带和三角框的细颗粒](../images/17-stock-side.webp) |
+| ![原尾垫的凹区](../images/16-heel-side.webp) | ![橡胶外圈和凹区的反光差别](../images/17-heel-side.webp) |
+| ![原弹匣大面](../images/16-magazine-side.webp) | ![弹匣纵槽收边和深色底板](../images/17-magazine-side.webp) |
+
+**枪托与尾垫**　初稿沿三个方向投影贴图，斜视时能看出贴腮面上方的接缝。最终稿用一条连续的 UV 带包住顶弧。三角框表面稍粗，尾垫改用细碎的颗粒和更哑的凹面。外圈与凹区的分界来自原有起伏，保留旧字样与图形。
+
+**弹匣**　原底板窄边的倒角产生了重合的顶点。先在修改器里合并短边、清理共面边，再让纵槽的圆角接住窄高光。两侧分别采样外壳，擦痕顺着弧线延伸，槽底减弱，四个圆点保留。底面那道浅压线由贴图表现。
+
+**复用贴图**　[表面脚本](../tools/finish17.py)生成三张 PNG，共 5.22 MB。底色 `PatinaColor` 和合图 `PatinaFinish` 各为 1024 × 1024，合图绿、蓝通道分别控制粗糙度和金属度。切线空间法线 `PatinaNormal` 为 2048 × 2048。只有底色用 sRGB。八组表面共用这套图，金属边条与尾垫凹区再单独调整倍率。模型其他部位继续使用原有材质。

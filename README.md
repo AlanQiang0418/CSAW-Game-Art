@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![16 版整模的右侧外观](images/16-overview.webp)
+![17 版整模的右侧外观](images/17-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**16 版黑色机匣与护木待外观评审。** 机匣大面保留细哑光，护木的斜面和孔沿随光向显出窄亮边。两档 GLB 都带有这套表面细节。沿用 14 版握把、15 版沙色 PEQ 和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**17 版枪托与弹匣待外观评审。** 贴腮面保留细颗粒，三角框纹理稍粗，橡胶尾垫的凹面更暗。弹匣纵槽有窄亮边，浅擦痕沿弧线分布。沿用 14 版握把、15 版沙色 PEQ、16 版黑色机匣与护木，以及原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[16 版 Blender 主工程](models/CSAW_16.blend)　·　[整模 GLB](models/CSAW_16.glb)　·　[轻量 GLB](models/CSAW_16_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[17 版 Blender 主工程](models/CSAW_17.blend)　·　[整模 GLB](models/CSAW_17.glb)　·　[轻量 GLB](models/CSAW_17_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 16 与 17 版枪托和弹匣对照
+
+| 16 版 | 17 版评审稿 |
+| --- | --- |
+| ![原枪托](images/16-stock.webp) | ![贴腮面与三角框](images/17-stock.webp) |
+| ![原弹匣](images/16-magazine.webp) | ![纵槽亮边和底缘](images/17-magazine.webp) |
+
+下载仓库后，直接打开 [枪托与弹匣对照页](viewer/stock.html)，保留同级的 `images/` 文件夹。选「尾垫」看外缘与凹区的反光，选「动画帧」看部件转动或移开后的表面。「GLB 重导入」对照 17 版完整版和轻量版，其余四组对照 16、17 版主工程。
+
+「近景」「侧光」和「GLB 重导入」单独展示枪托或弹匣。「另一侧」和「动画帧」保留周围部件，方便判断装在整模上的效果。对照图使用临时机位，工程内的分镜保持不变。
+
+[橡胶尾垫近景](images/17-heel.webp)　·　[侧光与参考图](docs/decisions.md#17-版枪托与弹匣)　·　[形态键与网格检查](docs/verification.md#17-版枪托与弹匣)
 
 ## 15 与 16 版黑色机匣和护木对照
 
@@ -67,7 +80,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_16.blend](models/CSAW_16.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌十二张贴图 |
+| [CSAW_17.blend](models/CSAW_17.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌十五张贴图 |
+| [CSAW_17.glb](models/CSAW_17.glb) | 17 版整模及动画，874,670 个三角面，43.93 MB |
+| [CSAW_17_Lite.glb](models/CSAW_17_Lite.glb) | 17 版轻量整模及动画，435,767 个三角面，32.51 MB |
+| [CSAW_16.blend](models/CSAW_16.blend) | 黑色机匣与护木评审稿，内嵌十二张贴图 |
 | [CSAW_16.glb](models/CSAW_16.glb) | 16 版整模及动画，894,239 个三角面，37.91 MB |
 | [CSAW_16_Lite.glb](models/CSAW_16_Lite.glb) | 16 版轻量整模及动画，435,985 个三角面，26.75 MB |
 | [CSAW_15.blend](models/CSAW_15.blend) | 沙色 PEQ 评审稿，内嵌九张贴图 |
@@ -82,9 +98,21 @@
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [独立贴图](models/surface/) | 防尘盖、握把、沙色外壳和黑色金属共四套，均含颜色、粗糙度和切线空间法线 |
+| [独立贴图](models/surface/) | 防尘盖、握把、沙色外壳、黑色金属及枪托与弹匣共五套，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 16 版重建枪托与弹匣
+
+在仓库根目录执行。第一条校验交付文件。第二条从 16 版工程和两档 GLB 生成新文件，保存在 `renders/stock17-*/`。第三条复核 `models/` 里的 17 版，在 `renders/review17-*/` 输出报告和 31 张图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/stock17.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review17.py -- --render
+```
+
+使用 Blender 5.3.1。重建保留 `-t 1`，避免并行计算切线带来浮点差异。只检查数据时去掉 `-- --render`，支持 OptiX 的设备可在渲染命令末尾加 `--optix`。两条 Blender 命令都会新建输出目录，保留现有交付文件。
 
 ## 从 15 版重建黑色金属
 

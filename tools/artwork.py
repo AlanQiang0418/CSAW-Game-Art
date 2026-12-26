@@ -120,3 +120,78 @@ def save_glb(path, data, blocks):
         f.write(meta)
         f.write(struct.pack("<I4s", len(payload), b"BIN\0"))
         f.write(payload)
+
+
+def paint_mesh(ob, uv_name, project):
+    mesh = ob.data
+    assert mesh.users == 1 and not mesh.uv_layers
+    layer = mesh.uv_layers.new(name=uv_name)
+    pos = np.array([ob.matrix_world @ v.co for v in mesh.vertices])
+    ids = np.array([loop.vertex_index for loop in mesh.loops])
+    normals = np.array([ob.matrix_world.to_3x3() @ p.normal for p in mesh.polygons])
+    uv = project(ob, pos[ids], np.repeat(normals, [p.loop_total for p in mesh.polygons], axis=0))
+    uv[:, 1] = 1 - uv[:, 1]
+    layer.data.foreach_set("uv", uv.ravel())
+    mesh.update()
+
+
+def evaluated_corners(ob, pivot, depsgraph, uv_name, export_uv):
+    """Return evaluated triangles with split normals, in glTF node space."""
+    ev = ob.evaluated_get(depsgraph)
+    mesh = ev.data
+    mat = np.array(ev.matrix_world, dtype=float)
+    linear = mat[:3, :3]
+    assert np.linalg.det(linear) > 0
+    pos = np.array([v.co for v in mesh.vertices], float) @ linear.T + mat[:3, 3]
+    nor = np.array([v.vector for v in mesh.corner_normals], float) @ np.linalg.inv(linear)
+    nor /= np.linalg.norm(nor, axis=1, keepdims=True)
+    nor = nor[:, [0, 2, 1]] * [1, 1, -1]
+    uv = np.array([item.uv for item in mesh.uv_layers[uv_name].data], float)
+    uv[:, 1] = 1 - uv[:, 1]
+    verts = [loop.vertex_index for loop in mesh.loops]
+    loops = np.array([tri.loops for tri in mesh.loop_triangles]).ravel()
+    uv = export_uv(ob, pos[verts], uv)
+    pos = pos[:, [0, 2, 1]] * [1, 1, -1] - pivot
+    return np.column_stack((pos[verts], nor, uv))[loops].astype("<f4")
+
+
+def batch(parts, pivot, depsgraph, corners):
+    data = np.vstack([corners(ob, pivot, depsgraph) for ob in parts])
+    assert np.isfinite(data).all()
+    unique, indices = np.unique(data, axis=0, return_inverse=True)
+    pos, nor, uv = np.split(unique, (3, 6), axis=1)
+    ids, tangents, idx = split_tangents(pos, nor, indices.reshape(-1, 3), uv)
+    assert np.array_equal(ids[idx], indices.ravel())
+    return pos[ids], nor[ids], uv[ids], tangents, idx
+
+
+def embed_maps(data, blocks, folder, names):
+    views = data["bufferViews"]
+    tex = len(data["textures"])
+    for name in names:
+        data["textures"].append({"source": len(data["images"])})
+        data["images"].append({"name": name, "mimeType": "image/png", "bufferView": len(views)})
+        views.append({"buffer": 0})
+        blocks.append((folder / (name + ".png")).read_bytes())
+    return tex
+
+
+def replace_streams(data, blocks, primitive, arrays):
+    """Keep existing accessor indices. Append the UV and tangent data to an untextured primitive."""
+    pos, nor, uv, tangents, idx = arrays
+    views, accessors = data["bufferViews"], data["accessors"]
+    attr = primitive["attributes"]
+    assert set(attr) == {"POSITION", "NORMAL"}
+    for key, values in [(attr["POSITION"], pos), (attr["NORMAL"], nor), (primitive["indices"], idx)]:
+        acc = accessors[key]
+        assert not acc.get("byteOffset") and "byteStride" not in views[acc["bufferView"]]
+        assert acc["componentType"] == (5123 if key == primitive["indices"] else 5126)
+        acc["count"] = len(values)
+        blocks[acc["bufferView"]] = values.tobytes()
+    accessors[attr["POSITION"]].update(min=pos.min(axis=0).tolist(), max=pos.max(axis=0).tolist())
+    for key, values in [("TEXCOORD_0", uv), ("TANGENT", tangents)]:
+        attr[key] = len(accessors)
+        accessors.append({"bufferView": len(views), "componentType": 5126,
+                          "type": f"VEC{values.shape[1]}", "count": len(values)})
+        views.append({"buffer": 0, "target": 34962})
+        blocks.append(values.tobytes())

@@ -38,7 +38,8 @@ def verify_file_list() -> int:
 
 
 def verify_surface(data: dict, body: memoryview, modules: tuple[str, ...], finish: str,
-                   names: tuple[str, ...], metallic: float = 1, roughness: float = 1) -> None:
+                   names: tuple[str, ...], metallic: float = 1, roughness: float = 1,
+                   tint: float | None = None) -> None:
     matches = [(m["name"], p) for m in data["meshes"] for p in m["primitives"]
                if data["materials"][p["material"]]["name"] == finish]
     require(sorted(name for name, _ in matches) == sorted(modules), finish + " 材质分配错误")
@@ -48,6 +49,9 @@ def verify_surface(data: dict, body: memoryview, modules: tuple[str, ...], finis
     pbr = mat["pbrMetallicRoughness"]
     require(pbr.get("metallicFactor", 1) == metallic, finish + " 金属度错误")
     require(pbr.get("roughnessFactor", 1) == roughness, finish + " 粗糙度错误")
+    if tint is not None:
+        require(0 <= roughness <= 1 and 0 <= tint <= 1, finish + " 材质系数越界")
+        require(pbr["baseColorFactor"] == [tint, tint, tint, 1], finish + " 底色倍率错误")
     for ref, expected in [(pbr["baseColorTexture"], names[0]),
                           (pbr["metallicRoughnessTexture"], names[1]),
                           (mat["normalTexture"], names[2])]:
@@ -99,6 +103,31 @@ def verify_streams(data: dict, body: memoryview, primitive: dict, finish: str) -
         require(math.hypot(*cross) > 0, finish + " 存在零面积三角面")
 
 
+def verify_compact(data: dict, body: memoryview) -> None:
+    """Every split corner of the pre-existing stock shape key needs the right displacement."""
+    stock, = [m for m in data["meshes"] if m["name"] == "07_Stock"]
+    require(stock["extras"]["targetNames"] == ["CTR Compact"] and stock["weights"] == [0],
+            "枪托形态键或默认值错误")
+    zones = {}
+    for p in stock["primitives"]:
+        zone = p["extras"]["artZone"]
+        target, = p["targets"]
+        acc = data["accessors"][target["POSITION"]]
+        count = data["accessors"][p["attributes"]["POSITION"]]["count"]
+        require(acc["count"] == count and acc["type"] == "VEC3" and acc["componentType"] == 5126,
+                "枪托形态键和顶点不匹配")
+        view = data["bufferViews"][acc["bufferView"]]
+        start = view.get("byteOffset", 0)
+        end = start + view["byteLength"]
+        require(not acc.get("byteOffset") and view.get("byteStride", 12) == 12 and
+                0 <= start < end <= len(body) and end - start == count * 12, "形态键数据范围错误")
+        delta = struct.unpack_from("<3f", body, start)
+        require(list(delta) == acc["min"] == acc["max"] and zones.setdefault(zone, delta) == delta and
+                body[start:end] == bytes(body[start:start + 12]) * count, "形态键分区位移不一致")
+    require(set(zones) == {"neck", "swing", "sleeve"} and zones["neck"] == zones["swing"] == (0, 0, 0)
+            and zones["sleeve"][0] < 0 and zones["sleeve"][1:] == (0, 0), "枪托姿态分区错误")
+
+
 def verify_model(path: Path) -> int:
     buf = path.read_bytes()
     tag, version, size, header_size, chunk = struct.unpack_from("<4sIII4s", buf)
@@ -120,7 +149,7 @@ def verify_model(path: Path) -> int:
                 require(needed.issubset(primitive["attributes"]), "缺少 UV 或切线")
     if "_Cover" not in path.name:
         require(len(data["meshes"]) == 22 and data.get("animations"), "模块或动画缺失")
-    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16")):
+    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16", "CSAW_17")):
         revision = int(path.name[5:7])
         names = {"Graphite", "Satin", "Peen"}
         if revision >= 14:
@@ -137,7 +166,21 @@ def verify_model(path: Path) -> int:
             modules = ("02_Upper receiver", "03_Lower receiver", "06_Handguard")
             verify_surface(data, body, modules, "16 • Black / satin graphite", carbon)
             verify_surface(data, body, modules, "16 • Black / cool trim", carbon, roughness=0.91)
-        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8}[revision], "贴图材质数量错误")
+        if revision >= 17:
+            patina = ("PatinaColor", "PatinaFinish", "PatinaNormal")
+            names.update(patina)
+            for module, part, tint, rough in (
+                    ("04_Magazine", "Magazine / pressed oxide", 1, 1),
+                    ("04_Magazine", "Magazine / satin seams", 0.94, 0.88),
+                    ("04_Magazine", "Magazine / dark base", 1, 1),
+                    ("04_Magazine", "Magazine / rolled lip", 0.97, 0.86),
+                    ("07_Stock", "CTR / molded shell", 1, 0.91),
+                    ("07_Stock", "CTR / textured web", 0.82, 0.96),
+                    ("07_Stock", "CTR / rubber heel", 1, 0.91),
+                    ("07_Stock", "CTR / inset rubber", 0.62, 0.99)):
+                verify_surface(data, body, (module,), "17 • " + part, patina, roughness=rough, tint=tint)
+            verify_compact(data, body)
+        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8, 17: 16}[revision], "贴图材质数量错误")
         require(len(data["images"]) == len(names) and {im["name"] for im in data["images"]} == names,
                 "贴图数量或名称错误")
         for im in data["images"]:
@@ -155,7 +198,8 @@ def main() -> None:
     expected = {"CSAW_13.glb": 917692, "CSAW_13_Lite.glb": 454474, "CSAW_13_Cover.glb": 35152,
                 "CSAW_14.glb": 917692, "CSAW_14_Lite.glb": 454474,
                 "CSAW_15.glb": 917444, "CSAW_15_Lite.glb": 454542,
-                "CSAW_16.glb": 894239, "CSAW_16_Lite.glb": 435985}
+                "CSAW_16.glb": 894239, "CSAW_16_Lite.glb": 435985,
+                "CSAW_17.glb": 874670, "CSAW_17_Lite.glb": 435767}
     require(all((MODELS / name).is_file() for name in expected), "缺少发布模型")
     for f in sorted(MODELS.glob("*.glb")):
         n = verify_model(f)
@@ -165,7 +209,7 @@ def main() -> None:
     for n in ("12", "13"):
         raw = (MODELS / f"CSAW_{n}_Cover.glb").read_bytes()
         require(base64.b64encode(raw).decode() in page, "扫光页与模型不一致")
-    print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木及内嵌贴图通过校验")
+    print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、形态键及内嵌贴图通过校验")
 
 
 if __name__ == "__main__":

@@ -4,12 +4,12 @@ import tempfile
 from pathlib import Path
 
 import bpy
-import numpy as np
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from artwork import load_glb, save_glb, split_tangents, surface_material
+from artwork import (batch, embed_maps, evaluated_corners, load_glb, paint_mesh, replace_streams,
+                     save_glb, surface_material)
 from finish16 import GUARD, MAPS, SHROUD, export_uv, make_maps, project
 
 MODELS = ROOT / "models"
@@ -60,19 +60,6 @@ def refine(ob):
     ob.modifiers.move(len(ob.modifiers) - 1, 1 if ob.modifiers[0].type == "WELD" else 0)
 
 
-def paint(ob):
-    mesh = ob.data
-    assert mesh.users == 1 and not mesh.uv_layers
-    layer = mesh.uv_layers.new(name=UV)
-    pos = np.array([ob.matrix_world @ v.co for v in mesh.vertices])
-    ids = np.array([loop.vertex_index for loop in mesh.loops])
-    normals = np.array([ob.matrix_world.to_3x3() @ p.normal for p in mesh.polygons])
-    uv = project(ob, pos[ids], np.repeat(normals, [p.loop_total for p in mesh.polygons], axis=0))
-    uv[:, 1] = 1 - uv[:, 1]
-    layer.data.foreach_set("uv", uv.ravel())
-    mesh.update()
-
-
 def prepare():
     bpy.ops.wm.open_mainfile(filepath=str(MODELS / "CSAW_15.blend"), use_scripts=False)
     bpy.context.scene.frame_set(1)
@@ -81,7 +68,7 @@ def prepare():
     assert len(targets) == 48
     for ob in targets:
         refine(ob)
-        paint(ob)
+        paint_mesh(ob, UV, project)
     bpy.context.view_layer.update()
     return targets
 
@@ -137,46 +124,14 @@ def lite_segments(targets):
 
 
 def corners(ob, pivot, depsgraph):
-    """Return evaluated triangles with split normals, in glTF node space."""
-    ev = ob.evaluated_get(depsgraph)
-    mesh = ev.data
-    mat = np.array(ev.matrix_world, dtype=float)
-    linear = mat[:3, :3]
-    assert np.linalg.det(linear) > 0
-    pos = np.array([v.co for v in mesh.vertices], float) @ linear.T + mat[:3, 3]
-    nor = np.array([v.vector for v in mesh.corner_normals], float) @ np.linalg.inv(linear)
-    nor /= np.linalg.norm(nor, axis=1, keepdims=True)
-    nor = nor[:, [0, 2, 1]] * [1, 1, -1]
-    uv = np.array([item.uv for item in mesh.uv_layers[UV].data], float)
-    uv[:, 1] = 1 - uv[:, 1]
-    verts = [loop.vertex_index for loop in mesh.loops]
-    loops = np.array([tri.loops for tri in mesh.loop_triangles]).ravel()
-    uv = export_uv(ob, pos[verts], uv)
-    pos = pos[:, [0, 2, 1]] * [1, 1, -1] - pivot
-    return np.column_stack((pos[verts], nor, uv))[loops].astype("<f4")
-
-
-def batch(parts, pivot, depsgraph):
-    data = np.vstack([corners(ob, pivot, depsgraph) for ob in parts])
-    assert np.isfinite(data).all()
-    unique, indices = np.unique(data, axis=0, return_inverse=True)
-    pos, nor, uv = np.split(unique, (3, 6), axis=1)
-    ids, tangents, idx = split_tangents(pos, nor, indices.reshape(-1, 3), uv)
-    assert np.array_equal(ids[idx], indices.ravel())
-    return pos[ids], nor[ids], uv[ids], tangents, idx
+    return evaluated_corners(ob, pivot, depsgraph, UV, export_uv)
 
 
 def build_glb(out, suffix, targets):
     """Replace just the six black-metal batches. Preserve the other meshes, animations and artwork."""
     data, blocks = load_glb(MODELS / f"CSAW_15{suffix}.glb")
-    views, accessors = data["bufferViews"], data["accessors"]
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    tex = len(data["textures"])
-    for name in MAPS:
-        data["textures"].append({"source": len(data["images"])})
-        data["images"].append({"name": name, "mimeType": "image/png", "bufferView": len(views)})
-        views.append({"buffer": 0})
-        blocks.append((out / "surface" / (name + ".png")).read_bytes())
+    tex = embed_maps(data, blocks, out / "surface", MAPS)
     mats = data["materials"]
     # Only the former graphite slot is exclusive. Preserve the old aluminium
     # slot for the components outside the three edited modules.
@@ -195,22 +150,7 @@ def build_glb(out, suffix, targets):
             count += 1
             slot = OLD.index(old)
             parts = [o for o in targets if o.parent.name == mesh["name"] and o.data.materials[0].name == NEW[slot]]
-            pos, nor, uv, tangents, idx = batch(parts, pivot, depsgraph)
-            attr = primitive["attributes"]
-            assert set(attr) == {"POSITION", "NORMAL"}
-            for key, values in [(attr["POSITION"], pos), (attr["NORMAL"], nor), (primitive["indices"], idx)]:
-                acc = accessors[key]
-                assert not acc.get("byteOffset") and "byteStride" not in views[acc["bufferView"]]
-                assert acc["componentType"] == (5123 if key == primitive["indices"] else 5126)
-                acc["count"] = len(values)
-                blocks[acc["bufferView"]] = values.tobytes()
-            accessors[attr["POSITION"]].update(min=pos.min(axis=0).tolist(), max=pos.max(axis=0).tolist())
-            for key, values in [("TEXCOORD_0", uv), ("TANGENT", tangents)]:
-                attr[key] = len(accessors)
-                accessors.append({"bufferView": len(views), "componentType": 5126,
-                                  "type": f"VEC{values.shape[1]}", "count": len(values)})
-                views.append({"buffer": 0, "target": 34962})
-                blocks.append(values.tobytes())
+            replace_streams(data, blocks, primitive, batch(parts, pivot, depsgraph, corners))
             primitive["material"] = (index, trim)[slot]
     assert count == 6
     mats.append({})

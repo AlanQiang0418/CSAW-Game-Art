@@ -101,3 +101,27 @@ footer button { color: #104d3c; min-width: 96px }
 @media (max-width: 570px) and (orientation: landscape) {
   .metal #stage, .metal #stage.pair { height: max(156px,calc(100svh - 158px)) }
 }
+
+/* Keep the tall heel and magazine legible beside the wider stock view. */
+@media (min-width: 721px) and (min-height: 521px) {
+  .stock main { max-width: clamp(840px,calc((100svh - 228px) * 1.375),1170px) }
+  .stock #stage.pair { aspect-ratio: 2.75; max-height: none }
+  .stock main:has(#stage.pair.tall) { max-width: clamp(840px,calc((100svh - 228px) * 1.5),1275px) }
+  .stock #stage.pair.tall { aspect-ratio: auto; height: clamp(330px,calc(100svh - 228px),850px) }
+  .stock #stage.tall:not(.pair) { max-width: clamp(400px,calc(100svh - 228px),850px) }
+}
+@media (max-width: 980px) {
+  .stock nav small { display: none }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .stock #stage:not(.tall) img { top: 22px; height: calc(100% - 22px) }
+  .stock #stage.tall { height: clamp(320px,calc(100svh - 258px),148vw) }
+  .stock #stage.tall.pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; height: min(84vw,calc(100svh - 220px)) }
+}
+@media (max-width: 640px) {
+  .stock [data-shot=glb] span { display: none }
+}
+@media (max-width: 360px) {
+  .stock nav button { padding-inline: 5px }
+  .stock figcaption { font-size: 11px; padding: 4px 6px }
+}
