@@ -1,14 +1,29 @@
 # CSAW · 模块化游戏美术
 
-![25 版整模斜侧视图](images/25-overview.webp)
+![26 版整模斜侧视图](images/26-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**25 版复进助推器和抛壳挡块待外观评审。** 助推器端面的三道凸环各有一圈细纹，侧面圆标紧贴套筒。挡块的石墨色连过三角棱线，正面留有几道浅擦痕。保留 14 至 24 版的其他外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**26 版已精修全部 22 组部件，待外观评审。** 黑色金属、磨砂聚合物和橡胶在侧光下呈现不同的反光。枪口、折叠座、指示灯和弹壳道具补上了独立纹理，握把两侧的小字也贴合了弧面。保留原有底模、动画和分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[25 版 Blender 主工程](models/CSAW_25.blend)　·　[整模 GLB](models/CSAW_25.glb)　·　[轻量 GLB](models/CSAW_25_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[26 版 Blender 主工程](models/CSAW_26.blend)　·　[整模 GLB](models/CSAW_26.glb)　·　[轻量 GLB](models/CSAW_26_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 25 与 26 版整模对照
+
+下载后打开[整模与部件对照页](viewer/ensemble.html)，保留与 `viewer/` 同级的 `images/`。用下拉菜单或左右按钮切换部件。选「侧光」看接缝与表面反光，选「GLB 重导入」比较 26 版完整版与轻量版。在线浏览可直接看[全部 22 组的近景、侧光和动画帧](docs/modules.md#模块索引)。
+
+| 25 版 | 26 版评审稿 |
+| --- | --- |
+| ![原握把侧面的文字和压槽](images/25-g05-back.webp) | ![贴合弧面的炭黑色小字](images/26-g05-back.webp) |
+| ![原枪口外圈与端面](images/25-g08.webp) | ![有拉丝和窄亮边的枪口](images/26-g08.webp) |
+| ![原折叠座与转轴](images/25-g14.webp) | ![第 125 帧折叠座的圆章、转轴和凹面](images/26-g14.webp) |
+| ![原第 258 帧弹壳道具](images/25-g21.webp) | ![带环向磨痕和端缘高光的黄铜外观](images/26-g21.webp) |
+
+第 08 组的对照图暂时隐藏消音器，方便看清被盖住的端面。工程与 GLB 都保留完整装配。对照页显示工程帧号或重导入帧号，工程第 1 帧对应重导入第 0 帧。
+
+[整模侧光](images/26-g00-side.webp)　·　[折叠姿态](images/26-g00-pose.webp)　·　[亮灯特写](images/26-g18-back.webp)　·　[材质与倒角](docs/decisions.md#26-版整模与部件精修)　·　[技术复核](docs/verification.md#26-版整模与部件精修)
 
 ## 24 与 25 版复进助推器和抛壳挡块对照
 
@@ -185,7 +200,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_25.blend](models/CSAW_25.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌 39 张贴图 |
+| [CSAW_26.blend](models/CSAW_26.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌 42 张贴图 |
+| [CSAW_26.glb](models/CSAW_26.glb) | 26 版整模及动画，757,873 个三角面，76.67 MB |
+| [CSAW_26_Lite.glb](models/CSAW_26_Lite.glb) | 26 版轻量整模及动画，374,761 个三角面，60.53 MB |
+| [CSAW_25.blend](models/CSAW_25.blend) | 复进助推器与抛壳挡块评审稿，内嵌 39 张贴图 |
 | [CSAW_25.glb](models/CSAW_25.glb) | 25 版整模及动画，779,418 个三角面，69.26 MB |
 | [CSAW_25_Lite.glb](models/CSAW_25_Lite.glb) | 25 版轻量整模及动画，376,669 个三角面，53.81 MB |
 | [CSAW_24.blend](models/CSAW_24.blend) | 抛壳口与防尘盖评审稿，内嵌 36 张贴图 |
@@ -227,9 +245,11 @@
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [独立贴图](models/surface/) | 十三套表面贴图，从防尘盖到复进助推器与抛壳挡块，均含颜色、粗糙度和切线空间法线 |
+| [独立贴图](models/surface/) | 十四套表面贴图。`Detail*.png` 用于新增的四组表面，[26 版子目录](models/surface/26/)保存其余十三套调整过的底色和粗糙度贴图 |
 
-在 Blender 第 1 帧切换到材质预览或渲染模式。展开 `13_Dust cover` 看外盖，第 176 帧看抬起的边缘，第 200 帧看内板。在 `02_Upper receiver` 下搜索 `06D` 和 `08H` 看窗框与卷边，展开 `20_Port highlight` 看窗内暗字和斜纹。
+在 Blender 第 1 帧切换到材质预览或渲染模式。第 49 帧看发光面，第 125 帧看折叠座，第 258 帧看弹壳道具。要单独看枪口，可在大纲中选中 `08_Muzzle` 的子物体，进入局部视图。
+
+展开 `13_Dust cover` 看外盖，第 176 帧看抬起的边缘，第 200 帧看内板。在 `02_Upper receiver` 下搜索 `06D` 和 `08H` 看窗框与卷边，展开 `20_Port highlight` 看窗内暗字和斜纹。
 
 在大纲视图展开 `03_Lower receiver`，搜索 `05L` 看圆徽与四行铭文，搜索 `Pin • head` 看销钉。转到另一侧，第 235 和 315 帧可看浅色标记与销钉的相对位置。
 
@@ -244,6 +264,24 @@
 搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
 
 搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 25 版重建整模
+
+在仓库根目录运行。第一条核对交付文件。第二条从 25 版工程和两档 GLB 重建 26 版，在 `renders/ensemble26-*/` 写出新工程、两档 GLB 和 29 张贴图。第三条检查 `models/` 中的交付件，在 `renders/review26-*/` 输出报告和 231 张评审图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/ensemble26.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review26.py -- --render
+```
+
+使用 Blender 5.3.1，重建时保留 `-t 1`。只检查数据时去掉 `-- --render`。支持 OptiX 的设备可在渲染命令末尾加 `--optix`。重新生成的贴图与沿用的 13 张法线贴图都已打包进工程及两档 GLB，旧版文件保持原样。
+
+要复核窗内滑动面在原分镜中的遮挡，可另跑下面的命令。它也会检查第 258 帧的 256 个视角，在 `renders/sight26-*/` 内保存[视线检查记录](docs/sight26.json)和需要目视确认的近景。去掉 `-- --render` 可只输出记录。
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/sight26.py -- --render
+```
 
 ## 从 24 版重建复进助推器与抛壳挡块
 

@@ -130,6 +130,64 @@ def verify_compact(data: dict, body: memoryview) -> None:
             and zones["sleeve"][0] < 0 and zones["sleeve"][1:] == (0, 0), "枪托姿态分区错误")
 
 
+def verify_ensemble(data: dict, body: memoryview) -> None:
+    """Check V26-only materials, the emissive texture and the normalized colour streams."""
+    detail = ("DetailColor", "DetailFinish", "DetailNormal")
+    for module, part, tint, rough, metal in (
+            ("08_Muzzle", "Tip / shell", 0.87, 1, 0.94),
+            ("08_Muzzle", "Tip / shadow rings", 0.43, 1, 0.74),
+            ("08_Muzzle", "Tip / rim and stem", 1, 0.89, 1),
+            ("08_Muzzle", "Tip / inset", 0.49, 1, 0.5),
+            ("08_Muzzle", "Tip / collar", 0.69, 0.86, 1),
+            ("14_Folding hinge", "Hinge / enamel", 0.42, 1, 0.67),
+            ("14_Folding hinge", "Hinge / inner rim", 0.25, 1, 0.57),
+            ("14_Folding hinge", "Hinge / black spindle", 0.61, 0.91, 1),
+            ("14_Folding hinge", "Hinge / graphite", 0.96, 0.96, 1),
+            ("14_Folding hinge", "Hinge / frosted shoulder", 0.77, 1, 0.91),
+            ("14_Folding hinge", "Hinge / soft wells", 0.32, 1, 0.39),
+            ("14_Folding hinge", "Hinge / medallion", 0.93, 0.84, 1),
+            ("18_PEQ status", "Status / red glass", 1, 1, 1),
+            ("21_Ejected prop", "Prop / worn brass", 1, 1, 1),
+            ("21_Ejected prop", "Prop / dark end", 0.064, 1, 0.83)):
+        verify_surface(data, body, (module,), "26 • " + part, detail, metal, rough, tint)
+    total = 0
+    letters = 0
+    used = set()
+    for mesh in data["meshes"]:
+        textured = False
+        for p in mesh["primitives"]:
+            used.add(p["material"])
+            mat = data["materials"][p["material"]]
+            attr = p["attributes"]
+            textured |= "normalTexture" in mat
+            if mesh["name"] == "18_PEQ status":
+                require(mat["emissiveTexture"] == mat["pbrMetallicRoughness"]["baseColorTexture"] and
+                        mat["emissiveFactor"] == [1, 1, 1] and
+                        mat["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"] == 3.2,
+                        "指示灯发光贴图或强度错误")
+            if mat["name"] == "26 • Grip / charcoal print":
+                require(mesh["name"] == "05_Grip" and "COLOR_0" not in attr, "握把字面分配错误")
+                letters += data["accessors"][p["indices"]]["count"]
+            if "COLOR_0" not in attr:
+                continue
+            require(mat.get("alphaMode", "OPAQUE") == "OPAQUE" and "emissiveFactor" not in mat,
+                    "透明或发光部件误用了接缝着色")
+            acc = data["accessors"][attr["COLOR_0"]]
+            view = data["bufferViews"][acc["bufferView"]]
+            require(acc["componentType"] == 5121 and acc["type"] == "VEC4" and acc.get("normalized") is True
+                    and not acc.get("byteOffset") and acc["count"] == data["accessors"][attr["POSITION"]]["count"],
+                    "接缝着色数据格式错误")
+            start = view.get("byteOffset", 0)
+            end = start + view["byteLength"]
+            require(0 <= start < end <= len(body) and start % 4 == 0 and view.get("byteStride", 4) == 4
+                    and view["byteLength"] == 4 * acc["count"] and min(body[start+3:end:4]) == 255,
+                    "接缝着色数据长度或透明度错误")
+            total += 1
+        require(textured, mesh["name"] + " 缺少表面贴图")
+    require(letters == 410 * 3, "握把字形缺少笔画")
+    require(total == 193 and len(used) == len(data["materials"]) == 164, "材质或接缝着色分组错误")
+
+
 def verify_model(path: Path) -> int:
     buf = path.read_bytes()
     tag, version, size, header_size, chunk = struct.unpack_from("<4sIII4s", buf)
@@ -151,7 +209,7 @@ def verify_model(path: Path) -> int:
                 require(needed.issubset(primitive["attributes"]), "缺少 UV 或切线")
     if "_Cover" not in path.name:
         require(len(data["meshes"]) == 22 and data.get("animations"), "模块或动画缺失")
-    if path.name.startswith(tuple(f"CSAW_{i}" for i in range(13, 26))):
+    if path.name.startswith(tuple(f"CSAW_{i}" for i in range(13, 27))):
         revision = int(path.name[5:7])
         names = {"Graphite", "Satin", "Peen"}
         if revision >= 14:
@@ -306,8 +364,11 @@ def verify_model(path: Path) -> int:
                     ("Assist / centre", 0.74, 1, 0.96),
                     ("Deflector / graphite", 0.86, 1, 0.93)):
                 verify_surface(data, body, ("02_Upper receiver",), "25 • " + part, assist, metal, rough, tint)
+        if revision >= 26:
+            names.update(("DetailColor", "DetailFinish", "DetailNormal"))
+            verify_ensemble(data, body)
         expected_mapped = {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30, 19: 42, 20: 48, 21: 57, 22: 58,
-                           23: 65, 24: 88, 25: 100}
+                           23: 65, 24: 88, 25: 100, 26: 115}
         require(len(mapped) == expected_mapped[revision], "贴图材质数量错误")
         require(len(data["images"]) == len(names) and {im["name"] for im in data["images"]} == names,
                 "贴图数量或名称错误")
@@ -319,10 +380,13 @@ def verify_model(path: Path) -> int:
             if name.startswith(("Slate", "Relief", "Contour", "Stamp")):
                 dimensions = (1024, 1024) if name.endswith("Normal") else (512, 512)
                 require(struct.unpack_from(">II", raw, 16) == dimensions, name + " 贴图分辨率错误")
-            if name.startswith(("Window", "Assist")):
+            if name.startswith(("Window", "Assist", "Detail")):
                 dimensions = (2048, 1024) if name.endswith("Normal") else (1024, 512)
                 require(struct.unpack_from(">II", raw, 16) == dimensions, name + " 贴图分辨率错误")
-            require(raw == (MODELS / "surface" / (name + ".png")).read_bytes(), "内嵌贴图不匹配")
+            folder = MODELS / "surface"
+            if revision >= 26 and not name.startswith("Detail") and not name.endswith(("Normal", "Peen")):
+                folder /= "26"
+            require(raw == (folder / (name + ".png")).read_bytes(), "内嵌贴图不匹配  " + name)
     return counts
 
 
@@ -341,7 +405,8 @@ def main() -> None:
                 "CSAW_22.glb": 784454, "CSAW_22_Lite.glb": 430103,
                 "CSAW_23.glb": 781862, "CSAW_23_Lite.glb": 414575,
                 "CSAW_24.glb": 778430, "CSAW_24_Lite.glb": 387577,
-                "CSAW_25.glb": 779418, "CSAW_25_Lite.glb": 376669}
+                "CSAW_25.glb": 779418, "CSAW_25_Lite.glb": 376669,
+                "CSAW_26.glb": 757873, "CSAW_26_Lite.glb": 374761}
     require(all((MODELS / name).is_file() for name in expected), "缺少发布模型")
     for f in sorted(MODELS.glob("*.glb")):
         n = verify_model(f)
@@ -354,7 +419,7 @@ def main() -> None:
     print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、"
           "18 版瞄准镜和消音器、19 版前握把和鼠尾开关、20 版扳机和拉机柄、21 版快慢机和挂机释放片、"
           "22 版弹匣释放钮和扳机护圈、23 版机匣铭文和销钉、24 版抛壳口和防尘盖、"
-          "25 版复进助推器和抛壳挡块、形态键及内嵌贴图通过校验")
+          "25 版复进助推器和抛壳挡块、26 版全 22 组材质、形态键及内嵌贴图通过校验")
 
 
 if __name__ == "__main__":
