@@ -79,11 +79,11 @@ PROFILES = {
 }
 
 
-def profiles():
+def profiles(groups=PROFILES):
     """Orthographic coverage of large contours, slot openings and the projecting heel."""
     dg = bpy.context.evaluated_depsgraph_get()
     masks = {}
-    for name, (parts, view, (u0, v0), (width, height)) in PROFILES.items():
+    for name, (parts, view, (u0, v0), (width, height)) in groups.items():
         vertices, faces = [], []
         for part in parts:
             ev = bpy.data.objects[part].evaluated_get(dg)

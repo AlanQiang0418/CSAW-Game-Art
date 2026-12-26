@@ -100,3 +100,22 @@
 **弹匣**　原底板窄边的倒角产生了重合的顶点。先在修改器里合并短边、清理共面边，再让纵槽的圆角接住窄高光。两侧分别采样外壳，擦痕顺着弧线延伸，槽底减弱，四个圆点保留。底面那道浅压线由贴图表现。
 
 **复用贴图**　[表面脚本](../tools/finish17.py)生成三张 PNG，共 5.22 MB。底色 `PatinaColor` 和合图 `PatinaFinish` 各为 1024 × 1024，合图绿、蓝通道分别控制粗糙度和金属度。切线空间法线 `PatinaNormal` 为 2048 × 2048。只有底色用 sRGB。八组表面共用这套图，金属边条与尾垫凹区再单独调整倍率。模型其他部位继续使用原有材质。
+
+## 18 版瞄准镜与消音器
+
+[镜身斜侧 R053](https://www.sigsauer.com/media/catalog/product/s/o/sor44101-web-hero-left-updated.jpg) 和 [侧盖 R054](https://www.sigsauer.com/media/catalog/product/s/o/sor44101-web-hero-right-updated.jpg) 用来判断镜筒、按键、圆盖与白色标记的明暗关系。[前镜 R055](https://www.sigsauer.com/media/sigsauer/gallery/romeo4t-pro-prop-1.jpg) 中只有部分区域反出暖色。[消音器 R057](https://cdn11.bigcommerce.com/s-fecqh2764q/images/stencil/960w/products/883/746/SOCOM556-RC2-BK-isoL__68508.1568654441.1280.1280__50227.1616780923.jpg) 用来判断深灰筒身与暗色字样的对比。照片只用于观察外观。镜片色相、表面颗粒和字样的排法含美术推定。
+
+| 17 版 | 18 版 |
+| --- | --- |
+| ![原镜身在斜光下的反射](../images/17-optic-side.webp) | ![侧光下的镜圈与按键](../images/18-optic-side.webp) |
+| ![原后镜](../images/17-lens-back.webp) | ![后镜的冷色边缘](../images/18-lens-back.webp) |
+| ![原筒身与字样](../images/17-can-side.webp) | ![弧面字样与连续涂层](../images/18-can-side.webp) |
+| ![原端面](../images/17-rim-side.webp) | ![深色凹面和较亮的外圈](../images/18-rim-side.webp) |
+
+**镜身**　初稿中，侧盖的轮廓会在背后的镜筒上留下一圈假阴影。现在分别展开镜筒、侧盖和按键区域，橡胶按键的反光较散，外圈保留细亮边。侧盖的七块白色图形缩小并移到平面内，避免图形越过边沿。
+
+**镜片**　前镜偏铜红，后镜偏蓝灰。渐变和弯曲的切线空间法线控制边缘色彩与高光走势，灯光反射随视角变化。GLB 用标准透明混合，保留原有红点。这是游戏外观近似，未模拟真实光学成像。不同查看器的透明排序、环境光和曝光会影响镜片明暗。
+
+**消音器**　连续的 UV 带把接缝放在筒身下方，外圈、端面和凹区分别调整光泽。原来的平面字样在斜视时容易显出空隙，现用细分与缩裹修改器贴合筒身。沿用项目原来的双侧横排，保留可编辑文本。后侧外圈的三片圆形装饰一起调整朝向，避免下半部陷入曲面。
+
+**贴图**　[表面脚本](../tools/finish18.py)生成三张 PNG，共 4.65 MB。14 组表面共用 1024 × 1024 的底色 `CoatColor` 和通道合图 `CoatFinish`，以及 2048 × 2048 的切线空间法线 `CoatNormal`。合图绿、蓝通道分别控制粗糙度和金属度。只有底色使用 sRGB。

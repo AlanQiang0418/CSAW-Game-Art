@@ -39,7 +39,7 @@ def verify_file_list() -> int:
 
 def verify_surface(data: dict, body: memoryview, modules: tuple[str, ...], finish: str,
                    names: tuple[str, ...], metallic: float = 1, roughness: float = 1,
-                   tint: float | None = None) -> None:
+                   tint: float | None = None, alpha: float = 1) -> None:
     matches = [(m["name"], p) for m in data["meshes"] for p in m["primitives"]
                if data["materials"][p["material"]]["name"] == finish]
     require(sorted(name for name, _ in matches) == sorted(modules), finish + " 材质分配错误")
@@ -51,7 +51,9 @@ def verify_surface(data: dict, body: memoryview, modules: tuple[str, ...], finis
     require(pbr.get("roughnessFactor", 1) == roughness, finish + " 粗糙度错误")
     if tint is not None:
         require(0 <= roughness <= 1 and 0 <= tint <= 1, finish + " 材质系数越界")
-        require(pbr["baseColorFactor"] == [tint, tint, tint, 1], finish + " 底色倍率错误")
+        require(pbr["baseColorFactor"] == [tint, tint, tint, alpha], finish + " 底色倍率或透明度错误")
+        mode = "BLEND" if alpha < 1 else "OPAQUE"
+        require(mat.get("alphaMode", "OPAQUE") == mode, finish + " 透明混合模式错误")
     for ref, expected in [(pbr["baseColorTexture"], names[0]),
                           (pbr["metallicRoughnessTexture"], names[1]),
                           (mat["normalTexture"], names[2])]:
@@ -149,7 +151,7 @@ def verify_model(path: Path) -> int:
                 require(needed.issubset(primitive["attributes"]), "缺少 UV 或切线")
     if "_Cover" not in path.name:
         require(len(data["meshes"]) == 22 and data.get("animations"), "模块或动画缺失")
-    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16", "CSAW_17")):
+    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16", "CSAW_17", "CSAW_18")):
         revision = int(path.name[5:7])
         names = {"Graphite", "Satin", "Peen"}
         if revision >= 14:
@@ -180,7 +182,27 @@ def verify_model(path: Path) -> int:
                     ("07_Stock", "CTR / inset rubber", 0.62, 0.99)):
                 verify_surface(data, body, (module,), "17 • " + part, patina, roughness=rough, tint=tint)
             verify_compact(data, body)
-        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8, 17: 16}[revision], "贴图材质数量错误")
+        if revision >= 18:
+            coat = ("CoatColor", "CoatFinish", "CoatNormal")
+            names.update(coat)
+            for part, tint, rough, metal in (
+                    ("R4 / graphite", 0.86, 1, 0.83), ("R4 / charcoal trim", 0.75, 0.96, 0.88),
+                    ("R4 / milled edge", 1, 0.82, 1), ("R4 / dark flint", 0.49, 0.92, 0.92),
+                    ("R4 / shade", 0.29, 1, 0.47), ("R4 / elastomer", 0.51, 1, 0),
+                    ("R4 / raised keys", 0.86, 1, 0.05), ("R4 / coated glass", 1, 1, 1),
+                    ("RC2 / fine ceramic", 1, 1, 1), ("RC2 / satin edge", 1, 0.89, 1),
+                    ("RC2 / charcoal face", 0.62, 1, 0.83), ("RC2 / dark seam", 0.44, 0.93, 0.93),
+                    ("RC2 / smoked band", 0.69, 0.97, 0.89), ("RC2 / shadow", 0.23, 1, 1)):
+                module = "01_Red dot" if part.startswith("R4") else "09_SureFire RC2"
+                alpha = 0.285 if part == "R4 / coated glass" else 1
+                verify_surface(data, body, (module,), "18 • " + part, coat, metal, rough, tint, alpha)
+            optic, = (m for m in data["meshes"] if m["name"] == "01_Red dot")
+            dot, = (data["materials"][p["material"]] for p in optic["primitives"]
+                    if data["materials"][p["material"]]["name"] == "23 • Reflex point")
+            require(dot["emissiveFactor"][0] == 1 and
+                    dot["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"] == 1.75,
+                    "红点材质错误")
+        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30}[revision], "贴图材质数量错误")
         require(len(data["images"]) == len(names) and {im["name"] for im in data["images"]} == names,
                 "贴图数量或名称错误")
         for im in data["images"]:
@@ -199,7 +221,8 @@ def main() -> None:
                 "CSAW_14.glb": 917692, "CSAW_14_Lite.glb": 454474,
                 "CSAW_15.glb": 917444, "CSAW_15_Lite.glb": 454542,
                 "CSAW_16.glb": 894239, "CSAW_16_Lite.glb": 435985,
-                "CSAW_17.glb": 874670, "CSAW_17_Lite.glb": 435767}
+                "CSAW_17.glb": 874670, "CSAW_17_Lite.glb": 435767,
+                "CSAW_18.glb": 791856, "CSAW_18_Lite.glb": 431973}
     require(all((MODELS / name).is_file() for name in expected), "缺少发布模型")
     for f in sorted(MODELS.glob("*.glb")):
         n = verify_model(f)
@@ -209,7 +232,8 @@ def main() -> None:
     for n in ("12", "13"):
         raw = (MODELS / f"CSAW_{n}_Cover.glb").read_bytes()
         require(base64.b64encode(raw).decode() in page, "扫光页与模型不一致")
-    print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、形态键及内嵌贴图通过校验")
+    print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、"
+          "18 版瞄准镜和消音器、形态键及内嵌贴图通过校验")
 
 
 if __name__ == "__main__":

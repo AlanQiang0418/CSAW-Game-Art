@@ -135,24 +135,34 @@ def paint_mesh(ob, uv_name, project):
     mesh.update()
 
 
-def evaluated_corners(ob, pivot, depsgraph, uv_name, export_uv):
+def evaluated_corners(ob, pivot, depsgraph, uv_name=None, export_uv=None):
     """Return evaluated triangles with split normals, in glTF node space."""
     ev = ob.evaluated_get(depsgraph)
-    mesh = ev.data
-    mat = np.array(ev.matrix_world, dtype=float)
+    if ob.type == "MESH":
+        return mesh_corners(ob, ev.data, ev.matrix_world, pivot, uv_name, export_uv)
+    try:
+        return mesh_corners(ob, ev.to_mesh(), ev.matrix_world, pivot, uv_name, export_uv)
+    finally:
+        ev.to_mesh_clear()
+
+
+def mesh_corners(ob, mesh, world, pivot, uv_name, export_uv):
+    mat = np.array(world, dtype=float)
     linear = mat[:3, :3]
     assert np.linalg.det(linear) > 0
     pos = np.array([v.co for v in mesh.vertices], float) @ linear.T + mat[:3, 3]
     nor = np.array([v.vector for v in mesh.corner_normals], float) @ np.linalg.inv(linear)
     nor /= np.linalg.norm(nor, axis=1, keepdims=True)
     nor = nor[:, [0, 2, 1]] * [1, 1, -1]
-    uv = np.array([item.uv for item in mesh.uv_layers[uv_name].data], float)
-    uv[:, 1] = 1 - uv[:, 1]
     verts = [loop.vertex_index for loop in mesh.loops]
     loops = np.array([tri.loops for tri in mesh.loop_triangles]).ravel()
-    uv = export_uv(ob, pos[verts], uv)
-    pos = pos[:, [0, 2, 1]] * [1, 1, -1] - pivot
-    return np.column_stack((pos[verts], nor, uv))[loops].astype("<f4")
+    xyz = pos[:, [0, 2, 1]] * [1, 1, -1] - pivot
+    columns = [xyz[verts], nor]
+    if uv_name:
+        uv = np.array([item.uv for item in mesh.uv_layers[uv_name].data], float)
+        uv[:, 1] = 1 - uv[:, 1]
+        columns.append(export_uv(ob, pos[verts], uv))
+    return np.column_stack(columns)[loops].astype("<f4")
 
 
 def batch(parts, pivot, depsgraph, corners):
@@ -160,6 +170,9 @@ def batch(parts, pivot, depsgraph, corners):
     assert np.isfinite(data).all()
     unique, indices = np.unique(data, axis=0, return_inverse=True)
     pos, nor, uv = np.split(unique, (3, 6), axis=1)
+    if not uv.shape[1]:
+        assert len(unique) < 65535
+        return pos, nor, None, None, indices.ravel().astype("<u2")
     ids, tangents, idx = split_tangents(pos, nor, indices.reshape(-1, 3), uv)
     assert np.array_equal(ids[idx], indices.ravel())
     return pos[ids], nor[ids], uv[ids], tangents, idx
@@ -177,7 +190,7 @@ def embed_maps(data, blocks, folder, names):
 
 
 def replace_streams(data, blocks, primitive, arrays):
-    """Keep existing accessor indices. Append the UV and tangent data to an untextured primitive."""
+    """Keep existing accessor indices and append UVs and tangents when present."""
     pos, nor, uv, tangents, idx = arrays
     views, accessors = data["bufferViews"], data["accessors"]
     attr = primitive["attributes"]
@@ -189,6 +202,9 @@ def replace_streams(data, blocks, primitive, arrays):
         acc["count"] = len(values)
         blocks[acc["bufferView"]] = values.tobytes()
     accessors[attr["POSITION"]].update(min=pos.min(axis=0).tolist(), max=pos.max(axis=0).tolist())
+    if uv is None:
+        assert tangents is None
+        return
     for key, values in [("TEXCOORD_0", uv), ("TANGENT", tangents)]:
         attr[key] = len(accessors)
         accessors.append({"bufferView": len(views), "componentType": 5126,
