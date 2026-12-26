@@ -102,48 +102,55 @@ footer button { color: #104d3c; min-width: 96px }
   .metal #stage, .metal #stage.pair { height: max(156px,calc(100svh - 158px)) }
 }
 
-/* Keep the tall heel and magazine legible beside the wider stock view. */
+/* Preserve the height of portrait closeups alongside wider views. */
 @media (min-width: 721px) and (min-height: 521px) {
   .stock main { max-width: clamp(840px,calc((100svh - 228px) * 1.375),1170px) }
   .stock #stage.pair { aspect-ratio: 2.75; max-height: none }
   .stock main:has(#stage.pair.tall) { max-width: clamp(840px,calc((100svh - 228px) * 1.5),1275px) }
-  .stock #stage.pair.tall { aspect-ratio: auto; height: clamp(330px,calc(100svh - 228px),850px) }
-  .stock #stage.tall:not(.pair) { max-width: clamp(400px,calc(100svh - 228px),850px) }
+  :is(.stock, .switches) #stage.pair.tall { aspect-ratio: auto; height: clamp(330px,calc(100svh - 228px),850px) }
+  :is(.stock, .switches) #stage.tall:not(.pair) { max-width: clamp(400px,calc(100svh - 228px),850px) }
 }
 @media (max-width: 980px) {
   .stock nav small { display: none }
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  .stock #stage:not(.tall) img, :is(.optic, .front, .controls) #stage img { top: 22px; height: calc(100% - 22px) }
-  .stock #stage.tall { height: clamp(320px,calc(100svh - 258px),148vw) }
-  .stock #stage.tall.pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; height: min(84vw,calc(100svh - 220px)) }
+  .stock #stage:not(.tall) img, :is(.optic, .front, .controls, .switches) #stage img { top: 22px; height: calc(100% - 22px) }
+  :is(.stock, .switches) #stage.tall { height: clamp(320px,calc(100svh - 258px),148vw) }
+  :is(.stock, .switches) #stage.tall.pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; height: min(84vw,calc(100svh - 220px)) }
 }
 @media (max-width: 640px) {
   .stock [data-shot=glb] span { display: none }
 }
 @media (max-width: 360px) {
-  .stock nav button, :is(.optic, .front, .controls) nav button { padding-inline: 5px }
-  .stock figcaption, :is(.optic, .front, .controls) figcaption { font-size: 11px; padding: 4px 6px }
+  .stock nav button, :is(.optic, .front, .controls, .switches) nav button { padding-inline: 5px }
+  .stock figcaption, :is(.optic, .front, .controls, .switches) figcaption { font-size: 11px; padding: 4px 6px }
 }
 
 /* Keep two 4:3 closeups or two wide silhouettes at their native proportions. */
 @media (min-width: 721px) and (min-height: 521px) {
-  :is(.optic, .front, .controls) main { max-width: clamp(880px,calc((100svh - 228px) * 1.55),1320px) }
-  :is(.optic, .front, .controls) #stage.pair { aspect-ratio: 2.67; max-height: none }
+  :is(.optic, .front, .controls, .switches) main { max-width: clamp(880px,calc((100svh - 228px) * 1.55),1320px) }
+  :is(.optic, .front, .controls, .switches) #stage.pair { aspect-ratio: 2.67; max-height: none }
+  .switches #stage.pair.tall { max-width: clamp(500px,calc((100svh - 228px) * 1.52),1292px); max-height: 69vw; margin: auto }
   .optic main:has([data-subject=can][aria-pressed=true]) #stage.pair { aspect-ratio: 3.55 }
   .front main:has(:is([data-subject=brace], [data-subject=lead])[aria-pressed=true]) #stage.pair,
+  .switches main:has([data-subject=selector][aria-pressed=true]) #stage.pair,
   .controls main:has(:is([data-subject=blade], [data-subject=handle])[aria-pressed=true]) #stage.pair { aspect-ratio: 3.5 }
 }
 @media (min-width: 721px) and (max-width: 1024px) and (orientation: portrait) {
-  .controls #stage.pair { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: calc(100svh - 228px) }
+  .controls #stage.pair, .switches #stage.pair:not(.tall) { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: calc(100svh - 228px) }
+}
+/* On short desktop windows the usable width also depends on the preview height. */
+.switches main { container-type: inline-size }
+@container (max-width: 930px) {
+  .switches nav small { display: none }
 }
 @media (max-width: 1020px) {
   :is(.optic, .front, .controls) nav small { display: none }
 }
 @media (max-width: 780px) {
-  :is(.optic, .front, .controls) [data-shot=glb] span { display: none }
+  :is(.optic, .front, .controls, .switches) [data-shot=glb] span { display: none }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  :is(.front, .controls) figcaption { top: 6px; padding: 4px 7px; font-size: 11px }
-  :is(.front, .controls) #stage img { top: 30px; height: calc(100% - 30px) }
+  :is(.front, .controls, .switches) figcaption { top: 6px; padding: 4px 7px; font-size: 11px }
+  :is(.front, .controls, .switches) #stage img { top: 30px; height: calc(100% - 30px) }
 }
