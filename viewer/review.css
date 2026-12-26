@@ -114,7 +114,7 @@ footer button { color: #104d3c; min-width: 96px }
   .stock nav small { display: none }
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  .stock #stage:not(.tall) img, .optic #stage img { top: 22px; height: calc(100% - 22px) }
+  .stock #stage:not(.tall) img, :is(.optic, .front) #stage img { top: 22px; height: calc(100% - 22px) }
   .stock #stage.tall { height: clamp(320px,calc(100svh - 258px),148vw) }
   .stock #stage.tall.pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; height: min(84vw,calc(100svh - 220px)) }
 }
@@ -122,19 +122,24 @@ footer button { color: #104d3c; min-width: 96px }
   .stock [data-shot=glb] span { display: none }
 }
 @media (max-width: 360px) {
-  .stock nav button, .optic nav button { padding-inline: 5px }
-  .stock figcaption, .optic figcaption { font-size: 11px; padding: 4px 6px }
+  .stock nav button, :is(.optic, .front) nav button { padding-inline: 5px }
+  .stock figcaption, :is(.optic, .front) figcaption { font-size: 11px; padding: 4px 6px }
 }
 
-/* Most optic views are 4:3. Leave the wide suppressor shot uncropped. */
+/* Keep two 4:3 closeups or two wide silhouettes at their native proportions. */
 @media (min-width: 721px) and (min-height: 521px) {
-  .optic main { max-width: clamp(880px,calc((100svh - 228px) * 1.55),1320px) }
-  .optic #stage.pair { aspect-ratio: 2.67; max-height: none }
+  :is(.optic, .front) main { max-width: clamp(880px,calc((100svh - 228px) * 1.55),1320px) }
+  :is(.optic, .front) #stage.pair { aspect-ratio: 2.67; max-height: none }
   .optic main:has([data-subject=can][aria-pressed=true]) #stage.pair { aspect-ratio: 3.55 }
+  .front main:has(:is([data-subject=brace], [data-subject=lead])[aria-pressed=true]) #stage.pair { aspect-ratio: 3.5 }
 }
 @media (max-width: 1020px) {
-  .optic nav small { display: none }
+  :is(.optic, .front) nav small { display: none }
 }
 @media (max-width: 780px) {
-  .optic [data-shot=glb] span { display: none }
+  :is(.optic, .front) [data-shot=glb] span { display: none }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .front figcaption { top: 6px; padding: 4px 7px; font-size: 11px }
+  .front #stage img { top: 30px; height: calc(100% - 30px) }
 }

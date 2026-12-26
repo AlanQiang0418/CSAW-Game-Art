@@ -63,4 +63,4 @@ mode.onclick = () => {
 }
 show(shots[0])
 fitOrientation()
-if (document.body.matches('.stock, .optic')) narrow.addEventListener('change', fitOrientation)
+if (document.body.matches('.stock, .optic, .front')) narrow.addEventListener('change', fitOrientation)

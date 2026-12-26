@@ -151,7 +151,7 @@ def verify_model(path: Path) -> int:
                 require(needed.issubset(primitive["attributes"]), "缺少 UV 或切线")
     if "_Cover" not in path.name:
         require(len(data["meshes"]) == 22 and data.get("animations"), "模块或动画缺失")
-    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16", "CSAW_17", "CSAW_18")):
+    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16", "CSAW_17", "CSAW_18", "CSAW_19")):
         revision = int(path.name[5:7])
         names = {"Graphite", "Satin", "Peen"}
         if revision >= 14:
@@ -202,7 +202,24 @@ def verify_model(path: Path) -> int:
             require(dot["emissiveFactor"][0] == 1 and
                     dot["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"] == 1.75,
                     "红点材质错误")
-        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30}[revision], "贴图材质数量错误")
+        if revision >= 19:
+            touch = ("TouchColor", "TouchFinish", "TouchNormal")
+            names.update(touch)
+            for module, part, tint, rough, metal in (
+                    ("15_Angled foregrip", "AFG / pebbled frame", 1, 1, 0),
+                    ("15_Angled foregrip", "AFG / molded trim", 0.80, 0.95, 0),
+                    ("15_Angled foregrip", "AFG / inset", 0.56, 1, 0),
+                    ("15_Angled foregrip", "AFG / traction ribs", 0.91, 0.94, 0),
+                    ("15_Angled foregrip", "AFG / fine strakes", 0.64, 0.84, 0),
+                    ("16_Remote lead", "Lead / smooth jacket", 0.82, 1, 0),
+                    ("16_Remote lead", "Lead / rubber boots", 0.65, 1, 0),
+                    ("16_Remote lead", "Remote / formed rim", 0.93, 0.92, 0.08),
+                    ("16_Remote lead", "Remote / dark case", 0.58, 0.98, 0.18),
+                    ("16_Remote lead", "Remote / satin trim", 0.98, 0.78, 0.78),
+                    ("17_Pressure switch", "Pad / soft field", 0.84, 1, 0),
+                    ("17_Pressure switch", "Pad / raised rubber", 1, 0.94, 0)):
+                verify_surface(data, body, (module,), "19 • " + part, touch, metal, rough, tint)
+        require(len(mapped) == {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30, 19: 42}[revision], "贴图材质数量错误")
         require(len(data["images"]) == len(names) and {im["name"] for im in data["images"]} == names,
                 "贴图数量或名称错误")
         for im in data["images"]:
@@ -222,7 +239,8 @@ def main() -> None:
                 "CSAW_15.glb": 917444, "CSAW_15_Lite.glb": 454542,
                 "CSAW_16.glb": 894239, "CSAW_16_Lite.glb": 435985,
                 "CSAW_17.glb": 874670, "CSAW_17_Lite.glb": 435767,
-                "CSAW_18.glb": 791856, "CSAW_18_Lite.glb": 431973}
+                "CSAW_18.glb": 791856, "CSAW_18_Lite.glb": 431973,
+                "CSAW_19.glb": 785530, "CSAW_19_Lite.glb": 431971}
     require(all((MODELS / name).is_file() for name in expected), "缺少发布模型")
     for f in sorted(MODELS.glob("*.glb")):
         n = verify_model(f)
@@ -233,7 +251,7 @@ def main() -> None:
         raw = (MODELS / f"CSAW_{n}_Cover.glb").read_bytes()
         require(base64.b64encode(raw).decode() in page, "扫光页与模型不一致")
     print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、"
-          "18 版瞄准镜和消音器、形态键及内嵌贴图通过校验")
+          "18 版瞄准镜和消音器、19 版前握把和鼠尾开关、形态键及内嵌贴图通过校验")
 
 
 if __name__ == "__main__":

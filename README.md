@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![18 版整模的斜侧外观](images/18-overview.webp)
+![19 版整模的斜侧外观](images/19-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**18 版瞄准镜与消音器待外观评审。** 瞄准镜的前镜偏铜红，后镜偏冷，保留原有红点。消音器的深灰涂层沿筒身连续展开，字样贴合两侧弧面。沿用 14 至 17 版的握把、沙色 PEQ、黑色机匣、护木、枪托和弹匣，保留原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**19 版前握把与鼠尾开关待外观评审。** 三角前握把两侧的短纹移回斜面饰板，底部横纹的边缘略亮。鼠尾线沿弯曲方向保留连续反光，压板的软胶与硬壳分开着色。第 49 帧可以看到压板下沉、指示灯亮起。保留 14 至 18 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[18 版 Blender 主工程](models/CSAW_18.blend)　·　[整模 GLB](models/CSAW_18.glb)　·　[轻量 GLB](models/CSAW_18_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[19 版 Blender 主工程](models/CSAW_19.blend)　·　[整模 GLB](models/CSAW_19.glb)　·　[轻量 GLB](models/CSAW_19_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 18 与 19 版前握把和鼠尾开关对照
+
+| 18 版 | 19 版评审稿 |
+| --- | --- |
+| ![原前握把](images/18-brace.webp) | ![三角开口、两侧细纹与嵌板](images/19-brace.webp) |
+| ![原底部横纹](images/18-tread.webp) | ![细颗粒与凸起横纹的交界](images/19-tread.webp) |
+| ![原鼠尾线与开关](images/18-lead.webp) | ![弯曲线缆和分层外壳](images/19-lead.webp) |
+| ![原压板](images/18-pad.webp) | ![软胶横条与暗红色指示窗](images/19-pad.webp) |
+
+下载仓库，打开 [viewer/front.html](viewer/front.html)，保留与 `viewer/` 同级的 `images/`。拖动分隔线，或选中后按方向键。切到「另一侧」看前握把背面，再切到「压板」和「动画帧」看第 49 帧的亮灯效果。「GLB 重导入」对照 19 版完整和轻量两档。
+
+[第 49 帧](images/19-pad-pose.webp)　·　[侧光与参考图](docs/decisions.md#19-版前握把与鼠尾开关)　·　[贴合与双档检查](docs/verification.md#19-版前握把与鼠尾开关)
 
 ## 17 与 18 版瞄准镜和消音器对照
 
@@ -94,7 +107,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_18.blend](models/CSAW_18.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌十八张贴图 |
+| [CSAW_19.blend](models/CSAW_19.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌二十一张贴图 |
+| [CSAW_19.glb](models/CSAW_19.glb) | 19 版整模及动画，785,530 个三角面，56.05 MB |
+| [CSAW_19_Lite.glb](models/CSAW_19_Lite.glb) | 19 版轻量整模及动画，431,971 个三角面，43.49 MB |
+| [CSAW_18.blend](models/CSAW_18.blend) | 瞄准镜与消音器评审稿，内嵌十八张贴图 |
 | [CSAW_18.glb](models/CSAW_18.glb) | 18 版整模及动画，791,856 个三角面，50.47 MB |
 | [CSAW_18_Lite.glb](models/CSAW_18_Lite.glb) | 18 版轻量整模及动画，431,973 个三角面，38.53 MB |
 | [CSAW_17.blend](models/CSAW_17.blend) | 枪托与弹匣评审稿，内嵌十五张贴图 |
@@ -117,9 +133,23 @@
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
 | [独立贴图](models/surface/) | 防尘盖、握把、沙色外壳、黑色金属、枪托与弹匣、瞄准镜与消音器共六套，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
+在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图搜索 `15_Angled foregrip`、`16_Remote lead` 和 `17_Pressure switch` 可定位 19 版的三个模块。鼠尾线保留为可编辑的贝塞尔曲线。第 49 帧看压板与指示灯，第 260 和 525 帧看前握把两侧与底部。
+
+搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
 
 搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 18 版重建前握把与鼠尾开关
+
+在仓库根目录执行。第一条校验交付文件。第二条读取 18 版工程和两档 GLB，在 `renders/front19-*/` 生成 19 版工程、两档 GLB 和三张新贴图。第三条检查 `models/` 下的交付件，在 `renders/review19-*/` 输出报告和 41 张图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/front19.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review19.py -- --render
+```
+
+使用 Blender 5.3.1。保留 `-t 1` 可避免并行计算切线带来的浮点差异。只检查数据时去掉 `-- --render`。支持 OptiX 的设备可在渲染命令末尾加 `--optix`。两条 Blender 命令各自创建新目录，保留现有交付文件。
 
 ## 从 17 版重建瞄准镜与消音器
 
