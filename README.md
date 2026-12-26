@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![21 版整模的斜侧外观](images/21-overview.webp)
+![22 版整模的斜侧外观](images/22-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**21 版快慢机与挂机释放片待外观评审。** 快慢机两侧的浅色短线与圆盘之间留出一道暗缝，六道竖纹在斜光下各有一条窄亮边。挂机释放片的八道横纹压在深灰底面上，外沿反光更柔和。保留 14 至 20 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**22 版弹匣释放钮与扳机护圈待外观评审。** 释放钮的八道横纹都收进了按钮平面，背面的横片与上方挂机释放片之间留出一道暗缝。护圈内弧的高光更连贯，侧面仍是细颗粒的深灰色。保留 14 至 21 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[21 版 Blender 主工程](models/CSAW_21.blend)　·　[整模 GLB](models/CSAW_21.glb)　·　[轻量 GLB](models/CSAW_21_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[22 版 Blender 主工程](models/CSAW_22.blend)　·　[整模 GLB](models/CSAW_22.glb)　·　[轻量 GLB](models/CSAW_22_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 21 与 22 版弹匣释放钮和扳机护圈对照
+
+| 21 版 | 22 版评审稿 |
+| --- | --- |
+| ![原释放钮与底板](images/21-button.webp) | ![八道横纹及周围的窄暗边](images/22-button.webp) |
+| ![横片和圆饰与上方轮廓重叠](images/21-lever.webp) | ![背面横片与挂机释放片分开](images/22-lever.webp) |
+| ![原护圈侧面和底边](images/21-guard.webp) | ![护圈外沿从两侧过渡到底部](images/22-guard.webp) |
+| ![原内弧上的明暗分界](images/21-bow.webp) | ![沿内弧延伸的细拉丝和高光](images/22-bow.webp) |
+
+下载后打开[弹匣释放钮与扳机护圈对照页](viewer/contour.html)，保留与 `viewer/` 同级的 `images/`。选「背面横片」和「动画帧」看第 450 帧的两道轮廓。选「内弧」和「侧光」，拖动分隔线看反光变化。切到「GLB 重导入」可比较两档的倒角。
+
+[释放钮第 389 帧](images/22-button-pose.webp)　·　[护圈第 254 帧](images/22-guard-pose.webp)　·　[侧光对照](docs/decisions.md#22-版弹匣释放钮与扳机护圈)　·　[弧面与逐帧检查](docs/verification.md#22-版弹匣释放钮与扳机护圈)
 
 ## 20 与 21 版快慢机和挂机释放片对照
 
@@ -133,7 +146,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_21.blend](models/CSAW_21.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌二十七张贴图 |
+| [CSAW_22.blend](models/CSAW_22.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌三十张贴图 |
+| [CSAW_22.glb](models/CSAW_22.glb) | 22 版整模及动画，784,454 个三角面，60.91 MB |
+| [CSAW_22_Lite.glb](models/CSAW_22_Lite.glb) | 22 版轻量整模及动画，430,103 个三角面，47.60 MB |
+| [CSAW_21.blend](models/CSAW_21.blend) | 快慢机与挂机释放片评审稿，内嵌二十七张贴图 |
 | [CSAW_21.glb](models/CSAW_21.glb) | 21 版整模及动画，784,574 个三角面，59.51 MB |
 | [CSAW_21_Lite.glb](models/CSAW_21_Lite.glb) | 21 版轻量整模及动画，431,845 个三角面，46.30 MB |
 | [CSAW_20.blend](models/CSAW_20.blend) | 扳机与拉机柄评审稿，内嵌二十四张贴图 |
@@ -163,9 +179,11 @@
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [独立贴图](models/surface/) | 九套表面贴图，从防尘盖到快慢机与挂机释放片，均含颜色、粗糙度和切线空间法线 |
+| [独立贴图](models/surface/) | 十套表面贴图，从防尘盖到弹匣释放钮与扳机护圈，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图搜索 `22_Selector` 和 `12_Bolt catch`。第 235 和 315 帧看快慢机两侧，第 443 和 452 帧看挂机释放片在不同角度下的反光。
+在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图展开 `03_Lower receiver`，搜索 `Release • pad` 看释放钮，搜索 `Guard • lower arc` 看护圈。第 389 帧看按钮周围的边界，第 450 帧转到另一侧看横片。第 254 和 337 帧看扳机与护圈之间的空隙。
+
+搜索 `22_Selector` 和 `12_Bolt catch`。第 235 和 315 帧看快慢机两侧，第 443 和 452 帧看挂机释放片在不同角度下的反光。
 
 搜索 `19_Trigger` 和 `11_Charging handle` 可定位 20 版的两个模块。第 254 和 337 帧观察扳机弧面，第 178 和 185 帧从斜上方查看拉机柄两翼。
 
@@ -174,6 +192,18 @@
 搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
 
 搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 21 版重建弹匣释放钮与扳机护圈
+
+在仓库根目录执行。第一条校验交付文件。第二条读取 21 版工程和两档 GLB，在 `renders/contour22-*/` 生成 22 版工程、两档 GLB 和三张新贴图。第三条检查 `models/` 下的交付件，在 `renders/review22-*/` 输出报告和 41 张图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/contour22.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review22.py -- --render
+```
+
+使用 Blender 5.3.1。保留 `-t 1` 可避免并行计算切线带来的浮点差异。只检查数据时去掉 `-- --render`。支持 OptiX 的设备可在渲染命令末尾加 `--optix`。两条 Blender 命令各自创建新目录，保留现有交付文件。
 
 ## 从 20 版重建快慢机与挂机释放片
 

@@ -151,7 +151,7 @@ def verify_model(path: Path) -> int:
                 require(needed.issubset(primitive["attributes"]), "缺少 UV 或切线")
     if "_Cover" not in path.name:
         require(len(data["meshes"]) == 22 and data.get("animations"), "模块或动画缺失")
-    if path.name.startswith(("CSAW_13", "CSAW_14", "CSAW_15", "CSAW_16", "CSAW_17", "CSAW_18", "CSAW_19", "CSAW_20", "CSAW_21")):
+    if path.name.startswith(tuple(f"CSAW_{i}" for i in range(13, 23))):
         revision = int(path.name[5:7])
         names = {"Graphite", "Satin", "Peen"}
         if revision >= 14:
@@ -244,7 +244,11 @@ def verify_model(path: Path) -> int:
                     ("12_Bolt catch", "Paddle / smoked strip", 1, 0.93, 1),
                     ("12_Bolt catch", "Paddle / satin bars", 1, 0.95, 1)):
                 verify_surface(data, body, (module,), "21 • " + part, relief, metal, rough, tint)
-        expected_mapped = {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30, 19: 42, 20: 48, 21: 57}
+        if revision >= 22:
+            contour = ("ContourColor", "ContourFinish", "ContourNormal")
+            names.update(contour)
+            verify_surface(data, body, ("03_Lower receiver",), "22 • Contour / release and guard", contour)
+        expected_mapped = {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30, 19: 42, 20: 48, 21: 57, 22: 58}
         require(len(mapped) == expected_mapped[revision], "贴图材质数量错误")
         require(len(data["images"]) == len(names) and {im["name"] for im in data["images"]} == names,
                 "贴图数量或名称错误")
@@ -253,7 +257,7 @@ def verify_model(path: Path) -> int:
             block = data["bufferViews"][im["bufferView"]]
             a = block.get("byteOffset", 0)
             raw = body[a:a+block["byteLength"]]
-            if name.startswith(("Slate", "Relief")):
+            if name.startswith(("Slate", "Relief", "Contour")):
                 dimensions = (1024, 1024) if name.endswith("Normal") else (512, 512)
                 require(struct.unpack_from(">II", raw, 16) == dimensions, name + " 贴图分辨率错误")
             require(raw == (MODELS / "surface" / (name + ".png")).read_bytes(), "内嵌贴图不匹配")
@@ -271,7 +275,8 @@ def main() -> None:
                 "CSAW_18.glb": 791856, "CSAW_18_Lite.glb": 431973,
                 "CSAW_19.glb": 785530, "CSAW_19_Lite.glb": 431971,
                 "CSAW_20.glb": 785038, "CSAW_20_Lite.glb": 431957,
-                "CSAW_21.glb": 784574, "CSAW_21_Lite.glb": 431845}
+                "CSAW_21.glb": 784574, "CSAW_21_Lite.glb": 431845,
+                "CSAW_22.glb": 784454, "CSAW_22_Lite.glb": 430103}
     require(all((MODELS / name).is_file() for name in expected), "缺少发布模型")
     for f in sorted(MODELS.glob("*.glb")):
         n = verify_model(f)
@@ -283,7 +288,7 @@ def main() -> None:
         require(base64.b64encode(raw).decode() in page, "扫光页与模型不一致")
     print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、"
           "18 版瞄准镜和消音器、19 版前握把和鼠尾开关、20 版扳机和拉机柄、21 版快慢机和挂机释放片、"
-          "形态键及内嵌贴图通过校验")
+          "22 版弹匣释放钮和扳机护圈、形态键及内嵌贴图通过校验")
 
 
 if __name__ == "__main__":
