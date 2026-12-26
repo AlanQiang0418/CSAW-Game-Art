@@ -61,7 +61,7 @@ def snapshot(path):
     return animation, cuts, objects, materials
 
 
-def check_images():
+def check_images(expected=6):
     packed = set()
     for im in bpy.data.images:
         if im.type != "IMAGE":
@@ -72,15 +72,15 @@ def check_images():
         assert im.packed_files[0].filepath.replace("\\", "/") == "//surface/" + name
         assert im.packed_file.data == (MODELS / "surface" / name).read_bytes(), name
         packed.add(name)
-    assert len(packed) == 6
+    assert len(packed) == expected
     return sorted(packed)
 
 
-def render(out, prefix, imported=False):
+def render(out, prefix, imported=False, shots=None, base=BASE):
     # Only change the in-memory scene, after checking the actual camera cuts.
     scene = bpy.context.scene
     if imported:
-        with bpy.data.libraries.load(str(BASE)) as (_, dst):
+        with bpy.data.libraries.load(str(base)) as (_, dst):
             dst.objects = ["Key", "Rim", "Card", "Fill", "Kicker", "Strip"]
             dst.worlds = ["Studio • neutral"]
         for lamp in dst.objects:
@@ -113,15 +113,16 @@ def render(out, prefix, imported=False):
     scene.collection.objects.link(cam)
     cam.data.type = "ORTHO"
     scene.camera = cam
-    shots = [
-        ("grip", (1.31, 0, -1.01), (0.14, 1, 0.16), 1.56, 1248, 1376),
-        ("grain", (1.32, 0, -1.11), (-0.32, 1, 0.22), 0.83, 1440, 960),
-        ("reverse", (1.30, 0, -1.01), (-0.46, -1, 0.1), 1.56, 1248, 1376),
-    ]
-    if imported:
-        shots = shots[:1]
-    elif prefix == "14":
-        shots.append(("overview", (0, 0, -0.415), (0.33, 1, 0.24), 8.82, 2304, 1024))
+    if shots is None:
+        shots = [
+            ("grip", (1.31, 0, -1.01), (0.14, 1, 0.16), 1.56, 1248, 1376),
+            ("grain", (1.32, 0, -1.11), (-0.32, 1, 0.22), 0.83, 1440, 960),
+            ("reverse", (1.30, 0, -1.01), (-0.46, -1, 0.1), 1.56, 1248, 1376),
+        ]
+        if imported:
+            shots = shots[:1]
+        elif prefix == "14":
+            shots.append(("overview", (0, 0, -0.415), (0.33, 1, 0.24), 8.82, 2304, 1024))
     for name, target, direction, scale, width, height in shots:
         cam.location = Vector(target) + Vector(direction).normalized() * 12
         cam.rotation_euler = (-Vector(direction)).to_track_quat("-Z", "Y").to_euler()

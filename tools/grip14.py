@@ -1,9 +1,7 @@
 """Rebuild the grip artwork from the approved v13 scene in background Blender."""
-import json
 import math
-import struct
+import sys
 import tempfile
-import zlib
 from pathlib import Path
 
 import bpy
@@ -12,6 +10,9 @@ from mathutils import Vector
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from artwork import load_glb, save_glb, split_tangents, surface_material, write_png
+
 MODELS = ROOT / "models"
 INSERT = "Grip • wraparound stipple"
 FINISH = "14 • Grip / molded stipple"
@@ -28,17 +29,6 @@ def project(x, z, depth):
     inset = abs(depth) - 0.155
     x, z = x - 1.36 + 0.043 * inset, z + 1.19 + 0.021 * inset
     return (C * x + S * z - 0.01) / SPAN_X + 0.5, (S * x - C * z + 0.036) / SPAN_Y + 0.5
-
-
-def write_png(path, pixels):
-    def chunk(tag, data):
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
-
-    header = struct.pack(">IIBBBBB", WIDTH, HEIGHT, 8, 2, 0, 0, 0)
-    rgb = np.clip(np.rint(pixels), 0, 255).astype(np.uint8)
-    rows = b"".join(b"\0" + row.tobytes() for row in rgb)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
-                     + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
 def make_maps(folder):
@@ -93,45 +83,6 @@ def make_maps(folder):
     write_png(folder / "GripNormal.png", (normals + 1) * 127.5)
 
 
-def make_material(folder):
-    mat = bpy.data.materials.new(FINISH)
-    if bpy.app.version < (5, 0, 0):
-        mat.use_nodes = True
-    mat.diffuse_color = (0.021, 0.022, 0.025, 1.0)
-    mat.roughness = 0.63
-    tree = mat.node_tree
-    shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
-    shader.location = (0, 330)
-    shader.inputs["Metallic"].default_value = 0
-    uv = tree.nodes.new("ShaderNodeTexCoord")
-    uv.location = (-1020, 100)
-    textures = []
-    for name, level in zip(MAPS, [500, 130, -240]):
-        image = bpy.data.images.load(str(folder / (name + ".png")))
-        image.name = "14 / " + name
-        image.colorspace_settings.name = "sRGB" if name == MAPS[0] else "Non-Color"
-        image.pack()
-        image.filepath = "//surface/" + name + ".png"
-        # Blender keeps a separate unpack destination alongside the image path.
-        image.packed_files[0].filepath = image.filepath
-        node = tree.nodes.new("ShaderNodeTexImage")
-        node.location = (-770, level)
-        node.image = image
-        node.label = name
-        tree.links.new(uv.outputs["UV"], node.inputs["Vector"])
-        textures.append(node.outputs["Color"])
-    split = tree.nodes.new("ShaderNodeSeparateColor")
-    split.location = (-365, 90)
-    normal = tree.nodes.new("ShaderNodeNormalMap")
-    normal.location = (-365, -220)
-    tree.links.new(textures[0], shader.inputs["Base Color"])
-    tree.links.new(textures[1], split.inputs[0])
-    tree.links.new(split.outputs[1], shader.inputs["Roughness"])
-    tree.links.new(textures[2], normal.inputs["Color"])
-    tree.links.new(normal.outputs["Normal"], shader.inputs["Normal"])
-    return mat
-
-
 def build_scene(out):
     bpy.ops.wm.open_mainfile(filepath=str(MODELS / "CSAW_13.blend"), use_scripts=False)
     scene = bpy.context.scene
@@ -140,7 +91,7 @@ def build_scene(out):
     grip = bpy.data.objects["05_Grip"]
     panels = [ob for ob in grip.children if ob.name.startswith(INSERT)]
     assert len(panels) == 2
-    mat = make_material(out / "surface")
+    mat = surface_material(out / "surface", FINISH, MAPS, "14", (0.021, 0.022, 0.025, 1.0))
     for ob in panels:
         mesh = ob.data
         assert mesh.users == 1 and not mesh.uv_layers
@@ -174,49 +125,10 @@ def build_scene(out):
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "CSAW_14.blend"), compress=True, relative_remap=False)
 
 
-def split_tangents(positions, normals, faces, uv):
-    """Run Blender's MikkTSpace on the original triangles, including the Lite mesh."""
-    mesh = bpy.data.meshes.new("Grip tangents")
-    try:
-        mesh.from_pydata(positions.tolist(), [], faces.tolist())
-        mesh.update()
-        mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), dtype=bool))
-        mesh.normals_split_custom_set_from_vertices(normals.tolist())
-        layer = mesh.uv_layers.new()
-        coords = uv[faces.ravel()].copy()
-        coords[:, 1] = 1 - coords[:, 1]
-        layer.data.foreach_set("uv", coords.ravel())
-        mesh.calc_tangents(uvmap=layer.name)
-        # The V13 format has one index per vertex. Split a vertex where adjacent
-        # corners need different tangent frames, keeping every triangle in order.
-        vertices = {}
-        indices = []
-        for loop in mesh.loops:
-            i = loop.vertex_index
-            n = Vector(normals[i]).normalized()
-            t = loop.tangent
-            t = t - n * t.dot(n)
-            if t.length < 1e-6:
-                t = n.orthogonal()
-            key = (i, *t.normalized(), loop.bitangent_sign)
-            indices.append(vertices.setdefault(key, len(vertices)))
-        assert len(vertices) < 65535
-        values = np.array(list(vertices), dtype="<f4")
-        return values[:, 0].astype(int), values[:, 1:], np.array(indices, dtype="<u2")
-    finally:
-        bpy.data.meshes.remove(mesh)
-
-
 def build_glb(out, suffix):
     """Replace only the grip primitive's streams. Retain the packaged animation and LODs."""
-    raw = (MODELS / f"CSAW_13{suffix}.glb").read_bytes()
-    size = struct.unpack_from("<I", raw, 12)[0]
-    data = json.loads(raw[20:20 + size])
-    body = memoryview(raw)[28 + size:]
-    views = data["bufferViews"]
-    blocks = [body[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]] for v in views]
-    assert len(data["buffers"]) == 1
-    accessors = data["accessors"]
+    data, blocks = load_glb(MODELS / f"CSAW_13{suffix}.glb")
+    views, accessors = data["bufferViews"], data["accessors"]
     grip = next(n for n in data["nodes"] if n["name"] == "05_Grip")
     mesh = next(m for m in data["meshes"] if m["name"] == "05_Grip")
     p, = [p for p in mesh["primitives"] if data["materials"][p["material"]]["name"] == "08 • Stippled grip"]
@@ -265,20 +177,7 @@ def build_glb(out, suffix):
     root = next(n for n in data["nodes"] if n["name"] == "CSAW")
     root["extras"]["purpose"] = bpy.data.objects["CSAW"]["purpose"]
     data["asset"]["generator"] += " + CSAW grip14"
-    payload = bytearray()
-    for view, block in zip(views, blocks, strict=True):
-        payload.extend(b"\0" * (-len(payload) % 4))
-        view.update(byteOffset=len(payload), byteLength=len(block))
-        payload.extend(block)
-    data["buffers"][0]["byteLength"] = len(payload)
-    payload.extend(b"\0" * (-len(payload) % 4))
-    meta = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
-    meta += b" " * (-len(meta) % 4)
-    with (out / f"CSAW_14{suffix}.glb").open("wb") as f:
-        f.write(struct.pack("<4sIII4s", b"glTF", 2, len(meta) + len(payload) + 28, len(meta), b"JSON"))
-        f.write(meta)
-        f.write(struct.pack("<I4s", len(payload), b"BIN\0"))
-        f.write(payload)
+    save_glb(out / f"CSAW_14{suffix}.glb", data, blocks)
 
 
 if __name__ == "__main__":

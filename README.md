@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![14 版整模的右侧外观](images/14-overview.webp)
+![15 版整模的右侧外观](images/15-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**14 版握把待外观评审。** 这版只调整 05 号握把两侧的颗粒纹与压边。网格、分镜和模块动作沿用 13 版。已通过评审的版本保存在 Git 标签 `v13`，上一版基准保存在 `v12-baseline`。
+**15 版沙色 PEQ 外壳待外观评审。** 这版保留 14 版握把，重做了 10 号附件外壳的圆角和表面质感。分镜和模块动作沿用原工程。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[14 版 Blender 主工程](models/CSAW_14.blend)　·　[整模 GLB](models/CSAW_14.glb)　·　[轻量 GLB](models/CSAW_14_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[15 版 Blender 主工程](models/CSAW_15.blend)　·　[整模 GLB](models/CSAW_15.glb)　·　[轻量 GLB](models/CSAW_15_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 14 与 15 版沙色外壳对照
+
+看侧面黑色标签上方的亮边。14 版的顶面和侧面在这里突然交界，15 版的亮带顺着圆角转过去。俯视时可以对照副标签的白字、按键边缘和金属圈。
+
+| 14 版 | 15 版评审稿 |
+| --- | --- |
+| ![原外壳斜视](images/14-shell.webp) | ![圆角和细砂纹](images/15-shell.webp) |
+| ![原顶面](images/14-top.webp) | ![深灰副标签与金属圈](images/15-top.webp) |
+
+下载后用浏览器打开 [PEQ 对照页](viewer/peq.html)。可以拖动分隔线、并排查看，也可以切换到两档 GLB 重导入后的近景。手机竖屏默认上下排列。请保留完整的 `viewer/` 和 `images/` 文件夹。
+
+[侧面细节和参考照片](docs/decisions.md#15-版沙色外壳)　·　[导出效果和网格检查](docs/verification.md#15-版沙色外壳)
 
 ## 13 与 14 版握把对照
 
@@ -41,7 +54,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_14.blend](models/CSAW_14.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，已内嵌六张贴图 |
+| [CSAW_15.blend](models/CSAW_15.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌九张贴图 |
+| [CSAW_15.glb](models/CSAW_15.glb) | 15 版整模及动画，917,444 个三角面 |
+| [CSAW_15_Lite.glb](models/CSAW_15_Lite.glb) | 15 版轻量整模及动画，454,542 个三角面 |
+| [CSAW_14.blend](models/CSAW_14.blend) | 握把评审稿，内嵌六张贴图 |
 | [CSAW_14.glb](models/CSAW_14.glb) | 14 版整模及动画，917,692 个三角面 |
 | [CSAW_14_Lite.glb](models/CSAW_14_Lite.glb) | 14 版轻量整模及动画，454,474 个三角面 |
 | [CSAW_13.blend](models/CSAW_13.blend) | 已通过外观评审的基准工程。用 Blender 4.3.2 检查过 |
@@ -50,9 +66,21 @@
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [独立贴图](models/surface/) | 防尘盖与握把各一套，均含颜色、粗糙度和切线空间法线 |
+| [独立贴图](models/surface/) | 防尘盖、握把和沙色外壳各一套，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 的大纲视图搜索 `wraparound stipple` 可定位 14 版握把两侧，搜索 `13D` 可定位 13 版防尘盖。切换到材质预览或渲染模式检查反光。对照工程的实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+在 Blender 的大纲视图搜索 `10_PEQ box` 可定位 15 版沙色附件，搜索 `wraparound stipple` 可定位 14 版握把两侧，搜索 `13D` 可定位 13 版防尘盖。切换到材质预览或渲染模式检查反光。对照工程的实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 14 版重建沙色外壳
+
+在项目根目录运行。第一条检查当前交付文件。第二条用 14 版主工程和两份 GLB 重建 15 版，结果保存在新的 `renders/peq15-*/` 目录。第三条检查 `models/` 中的交付稿，在 `renders/review15-*/` 中生成报告和九张对照图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/peq15.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review15.py -- --render
+```
+
+已用 Blender 5.3.1 验证。只检查数据时去掉 `-- --render`，使用 OptiX 渲染时在末尾加 `--optix`。重建和复核均保留现有模型文件。
 
 ## 从 13 版重建握把
 

@@ -6,74 +6,9 @@
 <meta name="theme-color" content="#f6f7f4">
 <title>CSAW · 握把材质对照</title>
 <link rel="icon" href="data:,">
-<style>
-* { box-sizing: border-box }
-body { margin: 0; background: #f6f7f4; color: #19352e; font: 15px/1.45 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif }
-::selection { background: #104d3c; color: white }
-main { width: min(1480px,94%); margin: auto }
-header, nav, footer, .links { display: flex; align-items: center; gap: 10px }
-header { border-bottom: 1px solid #ccd5ce; padding: 20px 0 18px }
-header b { font: 800 19px/20px system-ui,sans-serif; letter-spacing: .045em; padding-right: 12px; border-right: 1px solid #bac9c4 }
-h1 { font-size: 20px; margin: 0; letter-spacing: .02em }
-a { color: inherit; text-underline-offset: 4px; text-decoration-color: #83998e }
-a:hover { text-decoration-color: currentColor }
-header a, nav small, .links { margin-left: auto }
-nav { padding: 14px 0 }
-small, footer { color: #425f54; font-size: 13px }
-button { border: 0; padding: 10px 16px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: inherit; background: #e5eae6; border-radius: 7px; cursor: pointer }
-button:hover { background: #d7e1db }
-button[aria-pressed=true] { background: #104d3c; color: white }
-:focus-visible, #stage:has(input:focus-visible) { outline: 3px solid #bd5426; outline-offset: 3px }
-#stage { --split: 50%; position: relative; height: clamp(330px,calc(100svh - 228px),850px); overflow: hidden; border-radius: 12px; background: #e2e6e3; user-select: none }
-figure, img, input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100% }
-figure { overflow: hidden; background: #e2e6e3 }
-img { object-fit: contain }
-.macro img { object-fit: cover; object-position: 50% 30% }
-#left { clip-path: inset(0 calc(100% - var(--split)) 0 0) }
-#right { clip-path: inset(0 0 0 var(--split)) }
-figcaption { position: absolute; top: 14px; padding: 7px 12px; border-radius: 6px; color: white; font-weight: 600; font-variant-numeric: tabular-nums }
-#left figcaption { left: 14px; background: #1e312f }
-#right figcaption { right: 14px; background: #0d5946 }
-#divider { position: absolute; left: var(--split); top: 0; bottom: 0; width: 2px; background: white; transform: translateX(-50%) }
-#divider svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 42px; height: 42px; color: #104d3c }
-input { appearance: none; opacity: 0; cursor: ew-resize; touch-action: pan-y }
-input::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px }
-input::-moz-range-thumb { width: 1px; height: 44px; border: 0 }
-#stage.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #f6f7f4 }
-#stage.pair figure { position: relative; clip-path: none }
-.pair #divider, .pair input { display: none }
-.pair img { object-fit: contain }
-.pair.macro img { object-fit: cover }
-#error { text-align: center; color: #91370e }
-footer { gap: 16px; padding: 15px 0 18px }
-footer button { color: #104d3c; min-width: 96px }
-.links { gap: 20px; color: #104d3c }
-@media (max-width: 720px) {
-  header { padding: 14px 0; gap: 8px }
-  h1, header b { font-size: 16px }
-  header a { font-size: 13px }
-  nav { gap: 5px; padding: 10px 0 }
-  nav small { display: none }
-  button { padding: 10px; font-size: 13px; font-weight: 600 }
-  #stage { height: clamp(290px,calc(100svh - 212px),136vw) }
-  figcaption { top: 9px; padding: 5px 8px; font-size: 12px }
-  #left figcaption { left: 9px }
-  #right figcaption { right: 9px }
-  #divider svg { width: 36px; height: 36px }
-  #stage.pair { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(450px,calc(100svh - 218px),170vw) }
-  footer { flex-wrap: wrap; padding-top: 11px; gap: 12px }
-  #hint { order: 1; width: 100% }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  header, small { display: none }
-  nav, footer { padding: 6px 0 }
-  #stage, #stage.pair { height: max(180px,calc(100svh - 110px)) }
-  #stage.pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr }
-  #hint { display: none }
-}
-</style>
+<link rel="stylesheet" href="review.css">
 </head>
-<body>
+<body data-part="握把" data-revision="14" data-change="颗粒纹" data-detail="grip">
 <main>
   <header><b>CSAW</b><h1>握把材质对照</h1><a href="../images/14-overview.webp">查看整模</a></header>
   <nav aria-label="对照画面">
@@ -101,48 +36,6 @@ footer button { color: #104d3c; min-width: 96px }
     <div class="links"><a href="../images/13-grain.webp">13 版原图</a><a href="../images/14-grain.webp">14 版原图</a></div>
   </footer>
 </main>
-<script>
-const stage = document.querySelector('#stage')
-const slider = document.querySelector('input')
-const mode = document.querySelector('#mode')
-const shots = document.querySelectorAll('[data-shot]')
-const error = document.querySelector('#error')
-const images = document.querySelectorAll('figure img')
-const links = document.querySelectorAll('.links a')
-const captions = document.querySelectorAll('figcaption')
-
-function split() {
-  stage.style.setProperty('--split', slider.value + '%')
-  slider.setAttribute('aria-valuetext', captions[0].textContent + ' ' + slider.value + '%')
-}
-function show(button) {
-  const shot = button.dataset.shot
-  const glb = shot === 'glb'
-  shots.forEach(b => b.setAttribute('aria-pressed', String(b === button)))
-  stage.classList.toggle('macro', shot === 'grain')
-  error.hidden = true
-  images.forEach((image, i) => {
-    const label = glb ? ['V14　完整版', 'V14　轻量版'][i] : ['13 版', '14 版'][i]
-    const file = glb ? ['14-full-grip', '14-lite-grip'][i] : (13 + i) + '-' + shot
-    captions[i].textContent = glb ? label : label + (i ? '　颗粒纹' : '　基准')
-    links[i].textContent = glb ? (i ? '轻量版原图' : '完整版原图') : label + '原图'
-    image.alt = label + '握把' + button.textContent
-    image.onerror = () => { error.hidden = false }
-    image.src = links[i].href = '../images/' + file + '.webp'
-  })
-  split()
-}
-function layout(paired) {
-  stage.classList.toggle('pair', paired)
-  mode.textContent = paired ? '滑动对照' : '并排查看'
-  document.querySelector('#hint').textContent = paired
-    ? '点击原图查看完整分辨率。' : '左右拖动画面，或选中分隔线后按方向键。'
-}
-shots.forEach(button => button.onclick = () => show(button))
-slider.oninput = split
-mode.onclick = () => layout(!stage.classList.contains('pair'))
-show(shots[0])
-layout(false)
-</script>
+<script src="review.js"></script>
 </body>
 </html>
