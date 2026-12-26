@@ -188,6 +188,44 @@ def verify_ensemble(data: dict, body: memoryview) -> None:
     require(total == 193 and len(used) == len(data["materials"]) == 164, "材质或接缝着色分组错误")
 
 
+def verify_playback(data: dict, body: memoryview) -> None:
+    """Validate the module pivots and sampled tracks used by the V27 viewer."""
+    nodes = data["nodes"]
+    roots = data["scenes"][data.get("scene", 0)]["nodes"]
+    require(len(roots) == 1 and len(data["animations"]) == 1, "查看器需要一个整模和一条动画")
+    root = roots[0]
+    pivots = [root] + nodes[root]["children"]
+    groups = {i: nodes[i]["extras"]["moduleIndex"] for i in pivots}
+    require(len(pivots) == 23 and groups[root] == 0 and set(groups.values()) == set(range(23))
+            and all(nodes[i]["extras"]["label"] for i in pivots), "部件编号或名称不完整")
+    expected = {(i, "translation") for i in (0, 4, 11, 17, 20, 21)}
+    expected.update((i, "rotation") for i in (0, 4, 7, 12, 13, 19, 21, 22))
+    expected.update(((18, "scale"), (21, "scale")))
+    clip = data["animations"][0]
+    times = struct.pack("<552f", *(frame / 24 for frame in range(552)))
+    for channel in clip["channels"]:
+        target = channel["target"]
+        key = groups.get(target["node"]), target["path"]
+        require(key in expected, "重复或未知的动画目标")
+        expected.remove(key)
+        track = clip["samplers"][channel["sampler"]]
+        method = "STEP" if key[1] == "scale" else "LINEAR"
+        require(track.get("interpolation", "LINEAR") == method, "动画插值方式错误")
+        for attr, width in (("input", 1), ("output", 4 if key[1] == "rotation" else 3)):
+            acc = data["accessors"][track[attr]]
+            block = data["bufferViews"][acc["bufferView"]]
+            start = block.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            end = start + width * len(times)
+            require(acc["componentType"] == 5126 and acc["count"] == 552
+                    and acc["type"] == {1: "SCALAR", 3: "VEC3", 4: "VEC4"}[width]
+                    and block.get("byteStride", 4 * width) == 4 * width
+                    and 0 <= block.get("byteOffset", 0) <= start < end
+                    <= block.get("byteOffset", 0) + block["byteLength"] <= len(body), "动画帧格式或长度错误")
+            if attr == "input":
+                require(body[start:end] == times, "动画时间轴与工程帧号不一致")
+    require(not expected, "缺少查看器动画轨道")
+
+
 def verify_model(path: Path) -> int:
     buf = path.read_bytes()
     tag, version, size, header_size, chunk = struct.unpack_from("<4sIII4s", buf)
@@ -367,6 +405,7 @@ def verify_model(path: Path) -> int:
         if revision >= 26:
             names.update(("DetailColor", "DetailFinish", "DetailNormal"))
             verify_ensemble(data, body)
+            verify_playback(data, body)
         expected_mapped = {13: 4, 14: 5, 15: 6, 16: 8, 17: 16, 18: 30, 19: 42, 20: 48, 21: 57, 22: 58,
                            23: 65, 24: 88, 25: 100, 26: 115}
         require(len(mapped) == expected_mapped[revision], "贴图材质数量错误")
@@ -419,7 +458,8 @@ def main() -> None:
     print("12/13 版扫光页、14 版握把、15 版沙色外壳、16 版黑色机匣和护木、17 版枪托和弹匣、"
           "18 版瞄准镜和消音器、19 版前握把和鼠尾开关、20 版扳机和拉机柄、21 版快慢机和挂机释放片、"
           "22 版弹匣释放钮和扳机护圈、23 版机匣铭文和销钉、24 版抛壳口和防尘盖、"
-          "25 版复进助推器和抛壳挡块、26 版全 22 组材质、形态键及内嵌贴图通过校验")
+          "25 版复进助推器和抛壳挡块、26 版全 22 组材质、形态键及内嵌贴图、"
+          "27 版查看器所用两档模型的 16 条动画轨道通过校验")
 
 
 if __name__ == "__main__":

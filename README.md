@@ -10,6 +10,16 @@
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
 
+## V27 实时 3D 查看器
+
+下载仓库后，双击 [viewer/live.html](viewer/live.html)，从 `models/` 选中或拖入 [CSAW_26.glb](models/CSAW_26.glb) 和 [CSAW_26_Lite.glb](models/CSAW_26_Lite.glb)。只选一档也能看。使用支持 WebGL 2 的浏览器，文件在本机读取。**V27 更新查看器，两档模型仍为 V26 原件。**
+
+![V27 查看器的默认视角、部件列表与动画时间轴](images/27-live.webp)
+
+拖动模型旋转，滚轮缩放，右键拖动平移。点部件后可聚焦、独显或隐藏。试试按 `E` 展开整模，选中红点瞄具后按 `I` 独显，切到线框，再切换完整版与 Lite 比较网格。按 `Esc` 取消选择，按 `R` 复位视角。
+
+[打开与离线打包说明](docs/viewer27.md)　·　[爆炸视图](images/27-exploded.webp)　·　[线框近景](images/27-wire.webp)　·　[手机布局](images/27-mobile.webp)
+
 ## 25 与 26 版整模对照
 
 下载后打开[整模与部件对照页](viewer/ensemble.html)，保留与 `viewer/` 同级的 `images/`。用下拉菜单或左右按钮切换部件。选「侧光」看接缝与表面反光，选「GLB 重导入」比较 26 版完整版与轻量版。在线浏览可直接看[全部 22 组的近景、侧光和动画帧](docs/modules.md#模块索引)。

@@ -1,34 +1,31 @@
 # CSAW 项目交接
 
-更新于 2026-12-26 02:30（纽约）。26 版已完成全部 22 组部件的外观精修与技术复核，待美术评审。
+更新于 2026-12-26 17:46（纽约）。V27 实时 3D 查看器已完成，沿用 26 版模型。14 至 26 版外观与 27 版交互待用户评审。
 
 ## 分支与基准
 
-用户指定 `art/v14-refinement` 提交，推送到个人 Fork `AlanQiang0418/CSAW-Game-Art`。用 `git status -sb` 确认跟踪 `fork/art/v14-refinement`。沿用[上游 PR #1](https://github.com/waynewhbaaa/CSAW-Game-Art/pull/1)。保留原作者的 `origin`、`main`、已通过评审的 `v13`（9ff86b8）与 12 至 25 版原件。14 至 26 版外观待评审，不自行合并或打标签。
+用户指定 `art/v14-refinement` 跟踪个人 Fork `fork/art/v14-refinement`（AlanQiang0418），`git status -sb` 核实，沿用[上游 PR #1](https://github.com/waynewhbaaa/CSAW-Game-Art/pull/1)。保留原作者的 `origin`、`main`、已通过评审的 `v13`（9ff86b8）和 12 至 26 版原件。不自行合并、打标签或发布。
 
-## 当前交付
+## 启动与当前交付
 
-- 用 Blender 5.3.1 打开 `models/CSAW_26.blend`，选择材质预览。第 1 帧看整模，第 49 帧看指示灯，第 125 帧看折叠座，第 258 帧看弹壳道具。打开 `viewer/ensemble.html` 可看整模和各部件的 115 组对照，保留同级的 `images/`。第 08 组特写暂隐 09 组，工程和模型均保留完整装配。
-- `models/CSAW_26.glb` 为 757,873 个三角面、76.67 MB，`models/CSAW_26_Lite.glb` 为 374,761 个三角面、60.53 MB。工程和两档均内嵌 42 张 PNG。`models/surface/26/` 存 13 套调色与粗糙度贴图，沿用原法线。`models/surface/Detail*.png` 用于 08、14、18、21 组。
-- `tools/` 中 `palette26.py` 控制调色，`finish26.py` 生成小件贴图，`contact26.py` 处理同组接缝，`bevel26.py` 修边和握把字面，`views26.py` 设机位。保留 07 版三角挡块、13 版外盖等宽折面和 16 版底板下沿亮线。
+- 本机双击 `renders/CSAW_27_Viewer/CSAW_27.html`。同名 ZIP 仅本机提供，解压后可离线用。仓库内打开 `viewer/live.html`，选择 `models/CSAW_26.glb` 与 `models/CSAW_26_Lite.glb`。本机服务见 `docs/viewer27.md`。
+- `viewer/src/` 下 `live.mjs` 管交互与时钟，`session.mjs` 管分镜，`model.mjs` 管资源，`studio.mjs` 和 `camera.mjs` 管渲染。帧号从 1 开始。保留单精度 STEP 时间与 22 组独立显示偏移。首次材质绘制预编译 18、21 组。默认视角为活动部件让出空间，手动调整后由用户控制。
+- `models/CSAW_26.blend` 用 Blender 5.3.1 材质预览。完整版 757,873 面、Lite 374,761 面，各 42 张 PNG。`viewer/ensemble.html` 保留 115 组对照。08 组特写暂隐 09 组，模型仍完整。保留三角挡块、等宽折面和底板下沿亮线。
 
 ## 验证与复现
 
-在仓库根目录执行。PowerShell 未配置 PATH 时，用调用运算符与本机 Blender 路径替换 `blender`。
+仓库根目录执行。浏览器测试需本机可解析 Playwright。`CSAW_BROWSER` 可选 `chrome` 或 `msedge`。
 
 ```sh
+node --test viewer/tests/session.test.mjs
 python -X utf8 tools/check.py
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review26.py
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/sight26.py
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/ensemble26.py
+npm --prefix viewer run build:live
+python -X utf8 viewer/pack.py --output renders/另存.zip
+node viewer/tests/browser.cjs renders/CSAW_27_Viewer/CSAW_27.html
 ```
 
-第二、三条可追加 `-- --render`，分别生成 231 张评审图与 8 张斜视图。第四条从 25 版重建，保留单线程以稳定切线。各自写入 `renders/` 新目录。本机评审包与视频也放在这里，不随 Git 分发。
+单测 8 项、两档 GLB 的 16 条轨道、Chrome、Edge、触控模拟、图形上下文恢复和离线包通过。RTX 5080 断网播放两档各 552 帧、13 分镜，中位 24 FPS。沿用 Three.js 0.180.0，本机 esbuild 0.25.12 与 0.25.9 生成相同脚本，未直接跑声明的 0.25.10。`SHA256SUMS.txt` 用 LF，排除自身。见 `docs/verification.md`。
 
-870 项摘要通过。四次重建的两档 GLB 与 29 张新贴图逐字节一致。保留 667 份底模、48 份文字、45 条曲线、388 层原 UV、13 个分镜和 552 帧变换。枪托形态键、两档重导入、Three.js / WebGL 2、19 种视口、230 张对照图解码、12 个旧页面和 14 至 25 版报告通过。重导入第 0 帧对应工程第 1 帧。`SHA256SUMS.txt` 用 LF 换行。
+26 版用 `tools/ensemble26.py` 单线程重建，`tools/review26.py` 和 `tools/sight26.py` 复核。底模与分镜保留。滑动面与壳体仍有 148 帧及 440 个帧间时刻重叠，原分镜遮挡，第 258 帧的 256 个方向中 8 个可见接缝。未测旧 Blender、14 至 26 版 Khronos 校验、真机触屏或目标引擎性能。下一步按 `docs/modules.md` 实机复核第 49、125、258、405 帧及切档内存，再评估 LOD。
 
-## 下一步
-
-依 `docs/modules.md` 逐组看侧光和两档边缘，重点检查握把字面、压板软边和指示灯。滑动面与壳体仍有 148 帧及 440 个帧间时刻重叠。原分镜交界样本均被遮住，第 258 帧测试的 256 个方向中有 8 个能看到局部接缝。未穷尽其他时刻与视角。未测旧版 Blender、14 至 26 版 Khronos 校验或目标引擎性能。详见 `docs/verification.md`、`docs/checks26.json` 与 `docs/sight26.json`。
-
-本轮档位未明确，禁止委派。普通高档已用 0 次，Ultra 已用 0 次。未进行独立代理复核。
+本轮档位未明确，禁止委派。普通高档 0 次，Ultra 0 次。未进行独立代理复核。
