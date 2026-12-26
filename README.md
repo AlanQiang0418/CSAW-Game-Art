@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![22 版整模的斜侧外观](images/22-overview.webp)
+![23 版整模的斜侧外观](images/23-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**22 版弹匣释放钮与扳机护圈待外观评审。** 释放钮的八道横纹都收进了按钮平面，背面的横片与上方挂机释放片之间留出一道暗缝。护圈内弧的高光更连贯，侧面仍是细颗粒的深灰色。保留 14 至 21 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**23 版机匣铭文与销钉待外观评审。** 圆徽的外圈有一线冷光，四行铭文保留原字形，笔画与底色之间多了一道细暗边。两侧销钉的倒角更圆，前端一对缩小后完整落在面板内。保留 14 至 22 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[22 版 Blender 主工程](models/CSAW_22.blend)　·　[整模 GLB](models/CSAW_22.glb)　·　[轻量 GLB](models/CSAW_22_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[23 版 Blender 主工程](models/CSAW_23.blend)　·　[整模 GLB](models/CSAW_23.glb)　·　[轻量 GLB](models/CSAW_23_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 22 与 23 版机匣铭文和销钉对照
+
+| 22 版 | 23 版评审稿 |
+| --- | --- |
+| ![原圆徽与下方单行字](images/22-seal.webp) | ![圆徽外圈的拉丝和下方单行字](images/23-seal.webp) |
+| ![原三行铭文和邻近销钉](images/22-legend.webp) | ![三行铭文的细暗边和字面反光](images/23-legend.webp) |
+| ![另一侧的四颗小销钉](images/22-bank.webp) | ![小销钉的亮边与深色底座](images/23-bank.webp) |
+| ![前端销钉的外缘超出面板](images/22-stud-back.webp) | ![移回面板内的前端销钉](images/23-stud-back.webp) |
+
+下载后打开[机匣铭文与销钉对照页](viewer/stamp.html)，保留与 `viewer/` 同级的 `images/`。选「铭文」和「侧光」看笔画边缘。选「大销钉」看后端的同心细纹，再点「换角度」看前端轮廓。切到「GLB 重导入」比较两档的高光。
+
+[圆徽第 396 帧](images/23-seal-pose.webp)　·　[后端销钉第 315 帧](images/23-stud-pose.webp)　·　[侧光对照](docs/decisions.md#23-版机匣铭文与销钉)　·　[贴合与逐帧检查](docs/verification.md#23-版机匣铭文与销钉)
 
 ## 21 与 22 版弹匣释放钮和扳机护圈对照
 
@@ -146,7 +159,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_22.blend](models/CSAW_22.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌三十张贴图 |
+| [CSAW_23.blend](models/CSAW_23.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌三十三张贴图 |
+| [CSAW_23.glb](models/CSAW_23.glb) | 23 版整模及动画，781,862 个三角面，62.84 MB |
+| [CSAW_23_Lite.glb](models/CSAW_23_Lite.glb) | 23 版轻量整模及动画，414,575 个三角面，48.78 MB |
+| [CSAW_22.blend](models/CSAW_22.blend) | 弹匣释放钮与扳机护圈评审稿，内嵌三十张贴图 |
 | [CSAW_22.glb](models/CSAW_22.glb) | 22 版整模及动画，784,454 个三角面，60.91 MB |
 | [CSAW_22_Lite.glb](models/CSAW_22_Lite.glb) | 22 版轻量整模及动画，430,103 个三角面，47.60 MB |
 | [CSAW_21.blend](models/CSAW_21.blend) | 快慢机与挂机释放片评审稿，内嵌二十七张贴图 |
@@ -179,9 +195,11 @@
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [独立贴图](models/surface/) | 十套表面贴图，从防尘盖到弹匣释放钮与扳机护圈，均含颜色、粗糙度和切线空间法线 |
+| [独立贴图](models/surface/) | 十一套表面贴图，从防尘盖到机匣铭文与销钉，均含颜色、粗糙度和切线空间法线 |
 
-在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图展开 `03_Lower receiver`，搜索 `Release • pad` 看释放钮，搜索 `Guard • lower arc` 看护圈。第 389 帧看按钮周围的边界，第 450 帧转到另一侧看横片。第 254 和 337 帧看扳机与护圈之间的空隙。
+在 Blender 第 1 帧切换到材质预览或渲染模式。在大纲视图展开 `03_Lower receiver`，搜索 `05L` 看圆徽与四行铭文，搜索 `Pin • head` 看销钉。转到另一侧，第 235 和 315 帧可看浅色标记与销钉的相对位置。
+
+搜索 `Release • pad` 看释放钮，搜索 `Guard • lower arc` 看护圈。第 389 帧看按钮周围的边界，第 450 帧转到另一侧看横片。第 254 和 337 帧看扳机与护圈之间的空隙。
 
 搜索 `22_Selector` 和 `12_Bolt catch`。第 235 和 315 帧看快慢机两侧，第 443 和 452 帧看挂机释放片在不同角度下的反光。
 
@@ -192,6 +210,18 @@
 搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
 
 搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 22 版重建机匣铭文与销钉
+
+在仓库根目录执行。第一条校验交付文件。第二条读取 22 版工程和两档 GLB，在 `renders/stamp23-*/` 生成 23 版工程、两档 GLB 和三张新贴图。第三条检查 `models/` 下的交付件，在 `renders/review23-*/` 输出报告和 41 张图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/stamp23.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review23.py -- --render
+```
+
+使用 Blender 5.3.1。保留 `-t 1` 可避免并行计算切线带来的浮点差异。只检查数据时去掉 `-- --render`。支持 OptiX 的设备可在渲染命令末尾加 `--optix`。两条 Blender 命令各自创建新目录，保留现有交付文件。
 
 ## 从 21 版重建弹匣释放钮与扳机护圈
 
