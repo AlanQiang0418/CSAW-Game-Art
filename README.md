@@ -1,14 +1,27 @@
 # CSAW · 模块化游戏美术
 
-![24 版开盖时的整模斜侧视图](images/24-overview.webp)
+![25 版整模斜侧视图](images/25-overview.webp)
 
 这是一份可在 Blender 里继续编辑的游戏模型。整模有 22 个模块和 13 个分镜，动画长 23 秒。造型参考展柜中的黑色短款，红点、前端附件和涂装组合含美术推定。
 
-**24 版抛壳口与防尘盖待外观评审。** 打开盖板能看到窗框的一圈窄亮边、窗内的横向拉丝和暗色 `MULTI-CAL` 字样。合盖后仍是 13 版的等宽折面，外侧石墨色更深，卷边的反光沿弧面过渡。保留 14 至 23 版的外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
+**25 版复进助推器和抛壳挡块待外观评审。** 助推器端面的三道凸环各有一圈细纹，侧面圆标紧贴套筒。挡块的石墨色连过三角棱线，正面留有几道浅擦痕。保留 14 至 24 版的其他外观改动和原有分镜。已通过评审的版本保存在 Git 标签 `v13`，更早的基准保存在 `v12-baseline`。
 
-[24 版 Blender 主工程](models/CSAW_24.blend)　·　[整模 GLB](models/CSAW_24.glb)　·　[轻量 GLB](models/CSAW_24_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
+[25 版 Blender 主工程](models/CSAW_25.blend)　·　[整模 GLB](models/CSAW_25.glb)　·　[轻量 GLB](models/CSAW_25_Lite.glb)　·　[13 版基准工程](models/CSAW_13.blend)
 
 [打开工程](#打开工程)　[历次评审](docs/progress.md)　[设计取舍](docs/decisions.md)　[参考图来源](docs/references.md)　[模块和分镜](docs/modules.md)　[校验记录](docs/verification.md)
+
+## 24 与 25 版复进助推器和抛壳挡块对照
+
+| 24 版 | 25 版评审稿 |
+| --- | --- |
+| ![原端面与环形凹槽](images/24-cap.webp) | ![磨亮的三道凸环和细纹](images/25-cap.webp) |
+| ![原套筒与侧面圆标](images/24-stem.webp) | ![沿圆周的细纹与贴合的圆标](images/25-stem.webp) |
+| ![原挡块的深色分界](images/24-fin.webp) | ![连续的石墨色和正面浅擦痕](images/25-fin.webp) |
+| ![原外壳与底板](images/24-base.webp) | ![底板边缘与外壳接合处](images/25-base.webp) |
+
+下载后打开[复进助推器与抛壳挡块对照页](viewer/assist.html)，保留与 `viewer/` 同级的 `images/`。先看「端面」的侧光，再选「挡块」和「换角度」查看凹口亮边。选择「GLB 重导入」对照 25 版的两档模型。
+
+[侧面圆标特写](images/25-stem-back.webp)　·　[第 200 帧开窗](images/25-fin-pose.webp)　·　[表面与轮廓](docs/decisions.md#25-版复进助推器与抛壳挡块)　·　[贴合与动画复核](docs/verification.md#25-版复进助推器与抛壳挡块)
 
 ## 23 与 24 版抛壳口和防尘盖对照
 
@@ -172,7 +185,10 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [CSAW_24.blend](models/CSAW_24.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌三十六张贴图 |
+| [CSAW_25.blend](models/CSAW_25.blend) | 当前评审稿。用 Blender 5.3.1 保存、重开并渲染，内嵌 39 张贴图 |
+| [CSAW_25.glb](models/CSAW_25.glb) | 25 版整模及动画，779,418 个三角面，69.26 MB |
+| [CSAW_25_Lite.glb](models/CSAW_25_Lite.glb) | 25 版轻量整模及动画，376,669 个三角面，53.81 MB |
+| [CSAW_24.blend](models/CSAW_24.blend) | 抛壳口与防尘盖评审稿，内嵌 36 张贴图 |
 | [CSAW_24.glb](models/CSAW_24.glb) | 24 版整模及动画，778,430 个三角面，66.24 MB |
 | [CSAW_24_Lite.glb](models/CSAW_24_Lite.glb) | 24 版轻量整模及动画，387,577 个三角面，51.24 MB |
 | [CSAW_23.blend](models/CSAW_23.blend) | 机匣铭文与销钉评审稿，内嵌三十三张贴图 |
@@ -211,7 +227,7 @@
 | [CSAW_13.glb](models/CSAW_13.glb) | 整模和动画，917,692 个三角面 |
 | [CSAW_13_Lite.glb](models/CSAW_13_Lite.glb) | 轻量整模，454,474 个三角面 |
 | [13 版盖板](models/CSAW_13_Cover.glb) · [12 版盖板](models/CSAW_12_Cover.glb) | 两个独立的外观样件，含卷边与铰链装饰 |
-| [独立贴图](models/surface/) | 十一套表面贴图，从防尘盖到机匣铭文与销钉，均含颜色、粗糙度和切线空间法线 |
+| [独立贴图](models/surface/) | 十三套表面贴图，从防尘盖到复进助推器与抛壳挡块，均含颜色、粗糙度和切线空间法线 |
 
 在 Blender 第 1 帧切换到材质预览或渲染模式。展开 `13_Dust cover` 看外盖，第 176 帧看抬起的边缘，第 200 帧看内板。在 `02_Upper receiver` 下搜索 `06D` 和 `08H` 看窗框与卷边，展开 `20_Port highlight` 看窗内暗字和斜纹。
 
@@ -228,6 +244,18 @@
 搜索 `01_Red dot` 和 `09_SureFire RC2` 可定位 18 版的两个模块。旋转视角检查前后镜片，再看筒身字样与端缘亮边。第 260 和 525 帧可看部件与整模的关系。
 
 搜索 `07_Stock` 和 `04_Magazine` 可定位 17 版的两处改动。第 109、122、396 帧分别可看尾垫转向、枪托折起、弹匣移出。搜索 `receiver` 或 `06_Handguard` 可定位 16 版机匣和护木，搜索 `10_PEQ box` 可定位沙色附件，搜索 `wraparound stipple` 可定位握把两侧，搜索 `13D` 可定位防尘盖。实体视图主要用于检查轮廓，按 F12 可看渲染结果。
+
+## 从 24 版重建复进助推器与抛壳挡块
+
+在仓库根目录执行。第一条校验交付文件。第二条读取 24 版工程和两档 GLB，在 `renders/assist25-*/` 生成 25 版工程、两档 GLB 和三张新贴图。第三条检查 `models/` 下的交付件，在 `renders/review25-*/` 输出报告和 41 张图。
+
+```sh
+python -X utf8 tools/check.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -t 1 -P tools/assist25.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/review25.py -- --render
+```
+
+使用 Blender 5.3.1。保留 `-t 1` 可避免并行计算切线带来的浮点差异。只检查数据时去掉 `-- --render`。支持 OptiX 的设备可在渲染命令末尾加 `--optix`。两条 Blender 命令各自创建新目录，保留现有交付文件。
 
 ## 从 23 版重建抛壳口与防尘盖
 

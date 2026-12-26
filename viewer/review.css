@@ -134,15 +134,15 @@ footer button { color: #104d3c; min-width: 96px }
   .optic main:has([data-subject=can][aria-pressed=true]) #stage.pair { aspect-ratio: 3.55 }
   .front main:has(:is([data-subject=brace], [data-subject=lead])[aria-pressed=true]) #stage.pair,
   .switches main:has([data-subject=selector][aria-pressed=true]) #stage.pair,
-  .controls main:has(:is([data-subject=blade], [data-subject=handle], [data-subject=lever], [data-subject=guard], [data-subject=legend], [data-subject=bank], [data-subject=port], [data-subject=inner], [data-subject=lid])[aria-pressed=true]) #stage.pair { aspect-ratio: 3.5 }
+  .controls main:has(:is([data-subject=blade], [data-subject=handle], [data-subject=lever], [data-subject=guard], [data-subject=legend], [data-subject=bank], [data-subject=port], [data-subject=inner], [data-subject=lid], [data-wide])[aria-pressed=true]) #stage.pair { aspect-ratio: 3.5 }
 }
 @media (min-width: 721px) and (max-width: 1024px) and (orientation: portrait) {
   .controls #stage.pair, .switches #stage.pair:not(.tall) { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: calc(100svh - 228px) }
 }
 /* On short desktop windows the usable width also depends on the preview height. */
-:is(.switches, .contour, .stamp, .window) main { container-type: inline-size }
+:is(.switches, .contour, .stamp, .window, .assist) main { container-type: inline-size }
 @container (max-width: 930px) {
-  :is(.switches, .contour, .stamp, .window) nav small { display: none }
+  :is(.switches, .contour, .stamp, .window, .assist) nav small { display: none }
 }
 @media (max-width: 1020px) {
   :is(.optic, .front, .controls) nav small { display: none }
